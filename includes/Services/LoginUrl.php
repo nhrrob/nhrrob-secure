@@ -15,8 +15,8 @@ use NHRRob\Secure\Core\Settings;
 
 /**
  * Serves the sign-in form at an address the owner chose and answers
- * "not found" on wp-login.php and, for visitors who are not signed in, on
- * wp-admin.
+ * "not found" on wp-login.php, on wp-signup.php of a single site and, for
+ * visitors who are not signed in, on wp-admin.
  *
  * Off by default. Safe mode switches it off without touching the setting, so
  * a locked-out owner can always get back to wp-login.php.
@@ -38,7 +38,7 @@ class LoginUrl {
 	private $is_login = false;
 
 	/**
-	 * Whether this request went to wp-login.php directly.
+	 * Whether this request went to wp-login.php (or a single site's wp-signup.php) directly.
 	 *
 	 * @var bool
 	 */
@@ -83,8 +83,8 @@ class LoginUrl {
 		remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
 
 		add_action( 'wp_loaded', [ $this, 'serve' ] );
-		// Before the Customizer, which sends signed-out visitors to the sign-in page on setup_theme.
-		add_action( 'setup_theme', [ $this, 'guard_admin' ], 0 );
+		add_action( 'setup_theme', [ $this, 'hold_customizer' ], 0 );
+		add_action( 'init', [ $this, 'guard_admin' ] );
 	}
 
 	/**
@@ -203,6 +203,22 @@ class LoginUrl {
 	 */
 	public function forget_post() {
 		wp_print_inline_script_tag( 'if(window.history.replaceState){window.history.replaceState(null,"",window.location.href);}' );
+	}
+
+	/**
+	 * Stop the Customizer from sending a signed-out visitor to the sign-in
+	 * page on setup_theme, which would give the moved address away. The
+	 * request then reaches guard_admin() on init, after the firewall and the
+	 * end of expired access, and answers "Not found".
+	 *
+	 * @return void
+	 */
+	public function hold_customizer() {
+		global $wp_customize;
+		if ( ! is_admin() || is_user_logged_in() || ! $wp_customize instanceof \WP_Customize_Manager ) {
+			return;
+		}
+		remove_action( 'setup_theme', [ $wp_customize, 'setup_theme' ] );
 	}
 
 	/**
