@@ -83,6 +83,7 @@ class LoginUrl {
 		remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
 
 		add_action( 'wp_loaded', [ $this, 'serve' ] );
+		add_action( 'setup_theme', [ $this, 'hold_customizer' ], 0 );
 		add_action( 'init', [ $this, 'guard_admin' ] );
 	}
 
@@ -104,7 +105,8 @@ class LoginUrl {
 		$script = isset( $_SERVER['SCRIPT_NAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ) ) : '';
 
 		$this->is_login  = $path === $this->slug;
-		$this->is_direct = ! $this->is_login && ( false !== stripos( $path, 'wp-login.php' ) || 'wp-login.php' === basename( $script ) );
+		$this->is_direct = ! $this->is_login && ( false !== stripos( $path, 'wp-login.php' ) || 'wp-login.php' === basename( $script )
+			|| ( ! is_multisite() && 'wp-signup.php' === basename( $script ) ) );
 	}
 
 	/**
@@ -185,6 +187,19 @@ class LoginUrl {
 	 */
 	public function forget_post() {
 		wp_print_inline_script_tag( 'if(window.history.replaceState){window.history.replaceState(null,"",window.location.href);}' );
+	}
+
+	/**
+	 * Unhook the Customizer's sign-in redirect for signed-out visitors, which would reveal the moved address.
+	 *
+	 * @return void
+	 */
+	public function hold_customizer() {
+		global $wp_customize;
+		if ( ! is_admin() || is_user_logged_in() || ! $wp_customize instanceof \WP_Customize_Manager ) {
+			return;
+		}
+		remove_action( 'setup_theme', [ $wp_customize, 'setup_theme' ] );
 	}
 
 	/**
