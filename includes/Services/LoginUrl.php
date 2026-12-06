@@ -15,8 +15,8 @@ use NHRRob\Secure\Core\Settings;
 
 /**
  * Serves the sign-in form at an address the owner chose and answers
- * "not found" on wp-login.php, on wp-signup.php of a single site and, for
- * visitors who are not signed in, on wp-admin.
+ * "not found" on wp-login.php and, for visitors who are not signed in, on
+ * wp-admin.
  *
  * Off by default. Safe mode switches it off without touching the setting, so
  * a locked-out owner can always get back to wp-login.php.
@@ -38,7 +38,7 @@ class LoginUrl {
 	private $is_login = false;
 
 	/**
-	 * Whether this request went to wp-login.php (or a single site's wp-signup.php) directly.
+	 * Whether this request went to wp-login.php directly.
 	 *
 	 * @var bool
 	 */
@@ -105,24 +105,8 @@ class LoginUrl {
 		$script = isset( $_SERVER['SCRIPT_NAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ) ) : '';
 
 		$this->is_login  = $path === $this->slug;
-		$this->is_direct = ! $this->is_login && self::is_hidden_page( $path, $script, is_multisite() );
-	}
-
-	/**
-	 * Whether a request is for a page that has to answer "Not found" while the
-	 * address is moved: wp-login.php, and wp-signup.php on a single site, which
-	 * only redirects to the registration page and would give the address away.
-	 *
-	 * @param string $path      Request path below the home address.
-	 * @param string $script    Script that serves the request.
-	 * @param bool   $multisite Whether the site is a network.
-	 * @return bool
-	 */
-	public static function is_hidden_page( $path, $script, $multisite ) {
-		if ( false !== stripos( $path, 'wp-login.php' ) || 'wp-login.php' === basename( $script ) ) {
-			return true;
-		}
-		return ! $multisite && ( false !== stripos( $path, 'wp-signup.php' ) || 'wp-signup.php' === basename( $script ) );
+		$this->is_direct = ! $this->is_login && ( false !== stripos( $path, 'wp-login.php' ) || 'wp-login.php' === basename( $script )
+			|| ( ! is_multisite() && 'wp-signup.php' === basename( $script ) ) );
 	}
 
 	/**
@@ -206,10 +190,7 @@ class LoginUrl {
 	}
 
 	/**
-	 * Stop the Customizer from sending a signed-out visitor to the sign-in
-	 * page on setup_theme, which would give the moved address away. The
-	 * request then reaches guard_admin() on init, after the firewall and the
-	 * end of expired access, and answers "Not found".
+	 * Unhook the Customizer's sign-in redirect for signed-out visitors, which would reveal the moved address.
 	 *
 	 * @return void
 	 */
