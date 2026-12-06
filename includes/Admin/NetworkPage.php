@@ -80,7 +80,7 @@ class NetworkPage {
 				'id'      => (int) $site->blog_id,
 				'name'    => get_bloginfo( 'name' ),
 				'url'     => home_url( '/' ),
-				'open'    => admin_url( 'tools.php?page=' . AppPage::SLUG ),
+				'open'    => admin_url( 'admin.php?page=' . AppPage::SLUG ),
 				'score'   => Checks::score( $checks ),
 				'failed'  => $failed,
 				'vulns'   => count( $vuln['items'] ),

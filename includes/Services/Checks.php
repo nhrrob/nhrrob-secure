@@ -608,7 +608,7 @@ class Checks {
 				'color' => 'blue',
 			],
 			'description' => $source . ( $failed ? '<ul>' . $items . '</ul>' : '<p>' . esc_html__( 'Nothing needs your attention.', 'nhrrob-secure' ) . '</p>' ),
-			'actions'     => '<a href="' . esc_url( admin_url( 'tools.php?page=nhrrob-secure' ) ) . '">' . esc_html__( 'Open Secure', 'nhrrob-secure' ) . '</a>',
+			'actions'     => '<a href="' . esc_url( admin_url( 'admin.php?page=nhrrob-secure' ) ) . '">' . esc_html__( 'Open Secure', 'nhrrob-secure' ) . '</a>',
 			'test'        => 'nhrrob_secure',
 		];
 	}

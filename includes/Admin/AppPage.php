@@ -95,7 +95,7 @@ class AppPage {
 	 * @return string[]
 	 */
 	public function action_links( $links ) {
-		$links[] = '<a href="' . esc_url( admin_url( 'tools.php?page=' . self::SLUG ) ) . '">' . esc_html__( 'Settings', 'nhrrob-secure' ) . '</a>';
+		$links[] = '<a href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ) . '">' . esc_html__( 'Settings', 'nhrrob-secure' ) . '</a>';
 		return $links;
 	}
 
