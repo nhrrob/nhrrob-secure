@@ -47,7 +47,7 @@ class Alerts {
 		$site    = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 		$lines[] = '';
 		/* translators: %s: URL of the plugin's admin screen. */
-		$lines[] = sprintf( __( 'Open Secure: %s', 'nhrrob-secure' ), admin_url( 'tools.php?page=nhrrob-secure' ) );
+		$lines[] = sprintf( __( 'Open Secure: %s', 'nhrrob-secure' ), admin_url( 'admin.php?page=nhrrob-secure' ) );
 
 		// The same text to a chat channel, when the owner gave a webhook address. Not waited for.
 		$webhook = (string) Settings::get( 'alert_webhook' );
