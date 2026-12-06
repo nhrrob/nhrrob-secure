@@ -213,6 +213,7 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 = 2.4.0 - 06/12/2026 =
 - New: the Secure screen can take its colours, corner radius, font and theme from shared `--nhr-*` CSS variables, and can move to another admin menu through the `nhr_admin_parent_menu` filter. Without them it looks and sits exactly as before.
 - Fixed: links to the Secure screen (plugin list, Site Health, alert emails, Network Admin) keep working when the screen sits under another menu.
+- Fixed: with the login address moved, `wp-signup.php` (single site) and `wp-admin/customize.php` no longer redirect signed-out visitors to the new address; they answer "Not found".
 
 = 2.3.0 - 16/10/2026 =
 - New: acknowledge a medium or low security check you leave on purpose, such as the default `wp_` table prefix, with an optional note. It stops counting in the score and in Site Health, stays listed with who acknowledged it and when, can be undone, is recorded in the activity log, and counts again as soon as the finding changes.
