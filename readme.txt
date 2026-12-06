@@ -4,7 +4,7 @@ Tags: security, firewall, 2fa, limit login attempts, activity log
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,10 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 
 == Changelog ==
 
+= 2.4.0 - 06/12/2026 =
+- New: the Secure screen can take its colours, corner radius, font and theme from shared `--nhr-*` CSS variables, and can move to another admin menu through the `nhr_admin_parent_menu` filter. Without them it looks and sits exactly as before.
+- Fixed: links to the Secure screen (plugin list, Site Health, alert emails, Network Admin) keep working when the screen sits under another menu.
+
 = 2.3.0 - 16/10/2026 =
 - New: acknowledge a medium or low security check you leave on purpose, such as the default `wp_` table prefix, with an optional note. It stops counting in the score and in Site Health, stays listed with who acknowledged it and when, can be undone, is recorded in the activity log, and counts again as soon as the finding changes.
 - New: `nhrrob-secure/apply-fix` ability for AI agents and MCP clients. It fixes one failed check by switching on the setting behind it (XML-RPC off, usernames hidden, file editor off, login attempts limited, file protection). It can only switch protection on, never off.
@@ -344,6 +348,9 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 - Initial beta release. Cheers!
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+The Secure screen can follow a shared admin look and menu. On its own nothing changes. No settings change.
 
 = 2.3.0 =
 Acknowledge checks you leave on purpose, an AI ability that switches on missing protections, and WordPress's readme.html and license.txt now protected. No settings change.
