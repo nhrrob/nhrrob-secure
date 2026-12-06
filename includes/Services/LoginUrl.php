@@ -83,7 +83,8 @@ class LoginUrl {
 		remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
 
 		add_action( 'wp_loaded', [ $this, 'serve' ] );
-		add_action( 'init', [ $this, 'guard_admin' ] );
+		// Before the Customizer, which sends signed-out visitors to the sign-in page on setup_theme.
+		add_action( 'setup_theme', [ $this, 'guard_admin' ], 0 );
 	}
 
 	/**
@@ -104,7 +105,24 @@ class LoginUrl {
 		$script = isset( $_SERVER['SCRIPT_NAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ) ) : '';
 
 		$this->is_login  = $path === $this->slug;
-		$this->is_direct = ! $this->is_login && ( false !== stripos( $path, 'wp-login.php' ) || 'wp-login.php' === basename( $script ) );
+		$this->is_direct = ! $this->is_login && self::is_hidden_page( $path, $script, is_multisite() );
+	}
+
+	/**
+	 * Whether a request is for a page that has to answer "Not found" while the
+	 * address is moved: wp-login.php, and wp-signup.php on a single site, which
+	 * only redirects to the registration page and would give the address away.
+	 *
+	 * @param string $path      Request path below the home address.
+	 * @param string $script    Script that serves the request.
+	 * @param bool   $multisite Whether the site is a network.
+	 * @return bool
+	 */
+	public static function is_hidden_page( $path, $script, $multisite ) {
+		if ( false !== stripos( $path, 'wp-login.php' ) || 'wp-login.php' === basename( $script ) ) {
+			return true;
+		}
+		return ! $multisite && ( false !== stripos( $path, 'wp-signup.php' ) || 'wp-signup.php' === basename( $script ) );
 	}
 
 	/**

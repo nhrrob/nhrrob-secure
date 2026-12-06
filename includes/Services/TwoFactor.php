@@ -47,6 +47,13 @@ class TwoFactor {
 	private $app_password_user = 0;
 
 	/**
+	 * When the current user's grace period to set up two-factor ends.
+	 *
+	 * @var int
+	 */
+	private $notice_due = 0;
+
+	/**
 	 * Register the hooks.
 	 *
 	 * @return void
@@ -920,26 +927,33 @@ class TwoFactor {
 			update_user_meta( $user->ID, self::META_DUE, $due );
 		}
 
-		$overdue = time() >= $due;
-		add_action(
-			'admin_notices',
-			function () use ( $overdue, $due ) {
-				$link = '<a href="' . esc_url( admin_url( 'profile.php#nhrrob-secure-2fa' ) ) . '">' . esc_html__( 'Set it up now', 'nhrrob-secure' ) . '</a>';
-				if ( $overdue ) {
-					$text = esc_html__( 'Your account must use two-factor authentication. Set it up below to get back to the dashboard.', 'nhrrob-secure' );
-				} else {
-					/* translators: %s: time left, e.g. "5 days". */
-					$text = sprintf( esc_html__( 'Your account must use two-factor authentication. You have %s left to set it up.', 'nhrrob-secure' ), esc_html( human_time_diff( time(), $due ) ) );
-				}
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both parts are escaped above.
-				echo '<div class="notice notice-' . ( $overdue ? 'error' : 'warning' ) . '"><p>' . $text . ' ' . $link . '</p></div>';
-			}
-		);
+		$overdue          = time() >= $due;
+		$this->notice_due = $due;
+		add_action( 'admin_notices', [ $this, 'required_notice' ] );
 
 		if ( $overdue && 'profile.php' !== $pagenow ) {
 			wp_safe_redirect( admin_url( 'profile.php#nhrrob-secure-2fa' ) );
 			exit;
 		}
+	}
+
+	/**
+	 * Tell a user in a required role to set up two-factor, and by when.
+	 *
+	 * @return void
+	 */
+	public function required_notice() {
+		$due     = $this->notice_due;
+		$overdue = time() >= $due;
+		$link    = '<a href="' . esc_url( admin_url( 'profile.php#nhrrob-secure-2fa' ) ) . '">' . esc_html__( 'Set it up now', 'nhrrob-secure' ) . '</a>';
+		if ( $overdue ) {
+			$text = esc_html__( 'Your account must use two-factor authentication. Set it up below to get back to the dashboard.', 'nhrrob-secure' );
+		} else {
+			/* translators: %s: time left, e.g. "5 days". */
+			$text = sprintf( esc_html__( 'Your account must use two-factor authentication. You have %s left to set it up.', 'nhrrob-secure' ), esc_html( human_time_diff( time(), $due ) ) );
+		}
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both parts are escaped above.
+		echo '<div class="notice notice-' . ( $overdue ? 'error' : 'warning' ) . '"><p>' . $text . ' ' . $link . '</p></div>';
 	}
 
 	/**
