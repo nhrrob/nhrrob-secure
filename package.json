@@ -8,8 +8,8 @@
   "scripts": {
     "start": "wp-scripts start admin/src/index.js admin/src/profile.js --output-path=admin/build",
     "build": "wp-scripts build admin/src/index.js admin/src/profile.js --output-path=admin/build",
-    "lint:js": "wp-scripts lint-js admin/src",
-    "lint": "wp-scripts lint-js admin/src",
+    "lint:js": "wp-scripts lint-js admin/src assets/js",
+    "lint": "wp-scripts lint-js admin/src assets/js",
     "prepare": "git config core.hooksPath .husky || true"
   },
   "devDependencies": {
