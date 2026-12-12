@@ -1,6 +1,6 @@
 {
   "name": "nhrrob-secure",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "React admin app for NHR Secure.",
   "author": "Nazmul Hasan Robin",
   "license": "GPL-2.0-or-later",
@@ -8,8 +8,8 @@
   "scripts": {
     "start": "wp-scripts start admin/src/index.js admin/src/profile.js --output-path=admin/build",
     "build": "wp-scripts build admin/src/index.js admin/src/profile.js --output-path=admin/build",
-    "lint:js": "wp-scripts lint-js admin/src",
-    "lint": "wp-scripts lint-js admin/src",
+    "lint:js": "wp-scripts lint-js admin/src assets/js",
+    "lint": "wp-scripts lint-js admin/src assets/js",
     "prepare": "git config core.hooksPath .husky || true"
   },
   "devDependencies": {

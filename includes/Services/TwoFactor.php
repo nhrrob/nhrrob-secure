@@ -740,20 +740,24 @@ class TwoFactor {
 		if ( '' !== $error ) {
 			$errors->add( 'nhrrob_secure_2fa_code', $error );
 		}
-		if ( $passkey ) {
-			wp_register_script( 'nhrrob-secure-passkey', false, [], NHRROB_SECURE_VERSION, true );
-			wp_enqueue_script( 'nhrrob-secure-passkey' );
-			wp_add_inline_script( 'nhrrob-secure-passkey', self::passkey_script( $passkey ) );
-		}
-		wp_register_script( 'nhrrob-secure-code', false, [], NHRROB_SECURE_VERSION, true );
-		wp_enqueue_script( 'nhrrob-secure-code' );
-		wp_add_inline_script( 'nhrrob-secure-code', self::auto_submit_script() );
+		wp_enqueue_script( 'nhrrob-secure-two-factor', NHRROB_SECURE_URL . '/assets/js/two-factor.js', [], NHRROB_SECURE_VERSION, true );
 		login_header( __( 'Two-factor code', 'nhrrob-secure' ), '', $errors );
 		?>
 		<form name="nhrrob_secure_2fa_form" id="loginform" action="<?php echo esc_url( add_query_arg( 'action', self::ACTION, wp_login_url() ) ); ?>" method="post">
+			<?php if ( (int) Settings::get( 'twofa_trust_days' ) > 0 ) : ?>
+				<p class="forgetmenot" style="float:none;margin-bottom:16px">
+					<input type="checkbox" name="nhrrob_secure_trust" id="nhrrob_secure_trust" value="1" />
+					<label for="nhrrob_secure_trust">
+						<?php
+						/* translators: %d: number of days. */
+						echo esc_html( sprintf( __( 'Don\'t ask again on this browser for %d days', 'nhrrob-secure' ), (int) Settings::get( 'twofa_trust_days' ) ) );
+						?>
+					</label>
+				</p>
+			<?php endif; ?>
 			<?php if ( $passkey ) : ?>
 				<p>
-					<button type="button" id="nhrrob_secure_pk_go" class="button button-primary button-large" style="float:none;width:100%"><?php esc_html_e( 'Use your passkey', 'nhrrob-secure' ); ?></button>
+					<button type="button" id="nhrrob_secure_pk_go" data-options="<?php echo esc_attr( wp_json_encode( $passkey ) ); ?>" class="button button-primary button-large" style="float:none;width:100%"><?php esc_html_e( 'Use your passkey', 'nhrrob-secure' ); ?></button>
 				</p>
 				<p id="nhrrob_secure_pk_error" style="color:#b32d2e;margin:8px 0" hidden><?php esc_html_e( 'The passkey was not accepted or the request was cancelled. Try again, or use a recovery code.', 'nhrrob-secure' ); ?></p>
 				<?php foreach ( [ 'id', 'client', 'auth', 'sig' ] as $part ) : ?>
@@ -776,17 +780,6 @@ class TwoFactor {
 				}
 				?>
 			</p>
-			<?php if ( (int) Settings::get( 'twofa_trust_days' ) > 0 ) : ?>
-				<p class="forgetmenot" style="margin-bottom:16px">
-					<input type="checkbox" name="nhrrob_secure_trust" id="nhrrob_secure_trust" value="1" />
-					<label for="nhrrob_secure_trust">
-						<?php
-						/* translators: %d: number of days. */
-						echo esc_html( sprintf( __( 'Don\'t ask again on this browser for %d days', 'nhrrob-secure' ), (int) Settings::get( 'twofa_trust_days' ) ) );
-						?>
-					</label>
-				</p>
-			<?php endif; ?>
 			<input type="hidden" name="token" value="<?php echo esc_attr( $token ); ?>" />
 			<p class="submit">
 				<input type="submit" class="button button-primary button-large" value="<?php esc_attr_e( 'Verify', 'nhrrob-secure' ); ?>" />
@@ -794,51 +787,6 @@ class TwoFactor {
 		</form>
 		<?php
 		login_footer( 'nhrrob_secure_code' );
-	}
-
-	/**
-	 * The script behind "Use your passkey" on the sign-in step: asks the
-	 * browser for the passkey and submits the response with the form.
-	 *
-	 * @param array $options Request options from Passkeys::login_options().
-	 * @return string
-	 */
-	private static function passkey_script( array $options ) {
-		return '( function () {'
-			. 'var o = ' . wp_json_encode( $options ) . ';'
-			. 'var dec = function ( s ) { s = s.replace( /-/g, "+" ).replace( /_/g, "/" ); var b = atob( s ), a = new Uint8Array( b.length ); for ( var i = 0; i < b.length; i++ ) { a[ i ] = b.charCodeAt( i ); } return a; };'
-			. 'var enc = function ( b ) { var a = new Uint8Array( b ), s = ""; for ( var i = 0; i < a.length; i++ ) { s += String.fromCharCode( a[ i ] ); } return btoa( s ).replace( /\\+/g, "-" ).replace( /\\//g, "_" ).replace( /=+$/, "" ); };'
-			. 'var set = function ( k, v ) { document.getElementById( "nhrrob_secure_pk_" + k ).value = v; };'
-			. 'var go = document.getElementById( "nhrrob_secure_pk_go" );'
-			. 'if ( ! go ) { return; }'
-			. 'go.addEventListener( "click", function () {'
-			. 'var fail = function () { document.getElementById( "nhrrob_secure_pk_error" ).hidden = false; };'
-			. 'if ( ! window.PublicKeyCredential ) { fail(); return; }'
-			. 'navigator.credentials.get( { publicKey: { challenge: dec( o.challenge ), rpId: o.rpId, timeout: o.timeout, userVerification: o.userVerification, allowCredentials: o.allowCredentials.map( function ( c ) { return { type: c.type, id: dec( c.id ) }; } ) } } )'
-			. '.then( function ( c ) { set( "id", enc( c.rawId ) ); set( "client", enc( c.response.clientDataJSON ) ); set( "auth", enc( c.response.authenticatorData ) ); set( "sig", enc( c.response.signature ) ); go.form.submit(); } )'
-			. '.catch( fail );'
-			. '} );'
-			. '} )();';
-	}
-
-	/**
-	 * The script that sends the code form on its own once the field holds
-	 * six digits (typed, pasted or filled in by the browser). Recovery codes
-	 * are ten characters, so they still go through the Verify button.
-	 *
-	 * @return string
-	 */
-	private static function auto_submit_script() {
-		return '( function () {'
-			. 'var field = document.getElementById( "nhrrob_secure_code" );'
-			. 'if ( ! field || ! field.form ) { return; }'
-			. 'var form = field.form, busy = false;'
-			. 'form.addEventListener( "submit", function ( e ) { if ( busy ) { e.preventDefault(); } busy = true; } );'
-			. 'field.addEventListener( "input", function () {'
-			. 'if ( busy || ! /^\\d{6}$/.test( field.value.replace( /\\s+/g, "" ) ) ) { return; }'
-			. 'if ( form.requestSubmit ) { form.requestSubmit(); } else { busy = true; form.submit(); }'
-			. '} );'
-			. '} )();';
 	}
 
 	// ---- Trusted browsers. ----

@@ -2,9 +2,9 @@
 Contributors: nhrrob
 Tags: security, firewall, 2fa, limit login attempts, activity log
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.1
+Stable tag: 2.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,12 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 
 == Changelog ==
 
+= 2.4.2 - 13/12/2026 =
+- Fixed: on the two-factor step, "Don't ask again on this browser" now sits above the code field, so it can be ticked before the code signs you in.
+- Fixed: after going Back, the two-factor code form can be sent again.
+- Improved: the two-factor step's scripts load from a file, so sites with a strict Content Security Policy no longer block them.
+- Tested with WordPress 7.2.
+
 = 2.4.1 - 12/12/2026 =
 - Improved: the two-factor step signs you in as soon as the 6-digit code is typed, pasted or filled in by the browser; no need to press Verify. Recovery codes still use the Verify button.
 
@@ -352,6 +358,9 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 - Initial beta release. Cheers!
 
 == Upgrade Notice ==
+
+= 2.4.2 =
+Two-factor fixes: the "trust this browser" box can be ticked again, and the code form works after going Back. No settings change.
 
 = 2.4.1 =
 The two-factor step verifies a 6-digit code on its own. No settings change.
