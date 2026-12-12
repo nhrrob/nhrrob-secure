@@ -215,6 +215,7 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 - Fixed: after going Back, the two-factor code form can be sent again.
 - Improved: the two-factor step's scripts load from a file, so sites with a strict Content Security Policy no longer block them.
 - Tested with WordPress 7.2.
+- Props [Beehtrix](https://github.com/Beehtrix) for the first fix of these two-factor issues.
 
 = 2.4.1 - 12/12/2026 =
 - Improved: the two-factor step signs you in as soon as the 6-digit code is typed, pasted or filled in by the browser; no need to press Verify. Recovery codes still use the Verify button.
