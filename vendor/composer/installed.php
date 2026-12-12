@@ -3,7 +3,7 @@
         'name' => 'nhrrob/secure',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '833da624bd1fdde5915ce290819181d1da124cb4',
+        'reference' => 'bd59aa1d3307066105b18a430ef339ee0af2aee4',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -94,7 +94,7 @@
         'nhrrob/secure' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '833da624bd1fdde5915ce290819181d1da124cb4',
+            'reference' => 'bd59aa1d3307066105b18a430ef339ee0af2aee4',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
