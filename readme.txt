@@ -210,7 +210,7 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 
 == Changelog ==
 
-= 2.4.2 - 12/12/2026 =
+= 2.4.2 - 13/12/2026 =
 - Fixed: on the two-factor step, "Don't ask again on this browser" now sits above the code field, so it can be ticked before the code signs you in.
 - Fixed: after going Back, the two-factor code form can be sent again.
 - Improved: the two-factor step's scripts load from a file, so sites with a strict Content Security Policy no longer block them.
