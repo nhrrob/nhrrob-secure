@@ -745,6 +745,9 @@ class TwoFactor {
 			wp_enqueue_script( 'nhrrob-secure-passkey' );
 			wp_add_inline_script( 'nhrrob-secure-passkey', self::passkey_script( $passkey ) );
 		}
+		wp_register_script( 'nhrrob-secure-code', false, [], NHRROB_SECURE_VERSION, true );
+		wp_enqueue_script( 'nhrrob-secure-code' );
+		wp_add_inline_script( 'nhrrob-secure-code', self::auto_submit_script() );
 		login_header( __( 'Two-factor code', 'nhrrob-secure' ), '', $errors );
 		?>
 		<form name="nhrrob_secure_2fa_form" id="loginform" action="<?php echo esc_url( add_query_arg( 'action', self::ACTION, wp_login_url() ) ); ?>" method="post">
@@ -814,6 +817,26 @@ class TwoFactor {
 			. 'navigator.credentials.get( { publicKey: { challenge: dec( o.challenge ), rpId: o.rpId, timeout: o.timeout, userVerification: o.userVerification, allowCredentials: o.allowCredentials.map( function ( c ) { return { type: c.type, id: dec( c.id ) }; } ) } } )'
 			. '.then( function ( c ) { set( "id", enc( c.rawId ) ); set( "client", enc( c.response.clientDataJSON ) ); set( "auth", enc( c.response.authenticatorData ) ); set( "sig", enc( c.response.signature ) ); go.form.submit(); } )'
 			. '.catch( fail );'
+			. '} );'
+			. '} )();';
+	}
+
+	/**
+	 * The script that sends the code form on its own once the field holds
+	 * six digits (typed, pasted or filled in by the browser). Recovery codes
+	 * are ten characters, so they still go through the Verify button.
+	 *
+	 * @return string
+	 */
+	private static function auto_submit_script() {
+		return '( function () {'
+			. 'var field = document.getElementById( "nhrrob_secure_code" );'
+			. 'if ( ! field || ! field.form ) { return; }'
+			. 'var form = field.form, busy = false;'
+			. 'form.addEventListener( "submit", function ( e ) { if ( busy ) { e.preventDefault(); } busy = true; } );'
+			. 'field.addEventListener( "input", function () {'
+			. 'if ( busy || ! /^\\d{6}$/.test( field.value.replace( /\\s+/g, "" ) ) ) { return; }'
+			. 'if ( form.requestSubmit ) { form.requestSubmit(); } else { busy = true; form.submit(); }'
 			. '} );'
 			. '} )();';
 	}

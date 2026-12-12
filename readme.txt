@@ -4,7 +4,7 @@ Tags: security, firewall, 2fa, limit login attempts, activity log
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,9 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 
 == Changelog ==
 
+= 2.4.1 - 12/12/2026 =
+- Improved: the two-factor step signs you in as soon as the 6-digit code is typed, pasted or filled in by the browser; no need to press Verify. Recovery codes still use the Verify button.
+
 = 2.4.0 - 06/12/2026 =
 - New: the Secure screen can take its colours, corner radius, font and theme from shared `--nhr-*` CSS variables, and can move to another admin menu through the `nhr_admin_parent_menu` filter. Without them it looks and sits exactly as before.
 - Fixed: links to the Secure screen (plugin list, Site Health, alert emails, Network Admin) keep working when the screen sits under another menu.
@@ -349,6 +352,9 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 - Initial beta release. Cheers!
 
 == Upgrade Notice ==
+
+= 2.4.1 =
+The two-factor step verifies a 6-digit code on its own. No settings change.
 
 = 2.4.0 =
 The Secure screen can follow a shared admin look and menu. On its own nothing changes. No settings change.
