@@ -94,6 +94,7 @@ $get = function ( $url, $cookies = [] ) use ( $rewrite ) {
 	return [ $code, $body, $jar, $head ];
 };
 $login = function ( $ua ) use ( $get, $pass, $rewrite ) {
+	// A brand new browser: fresh jar, and a user agent it has never used.
 	$jar = [];
 	$r   = $get( wp_login_url(), $jar );
 	$jar = $r[2];
