@@ -311,13 +311,33 @@ class Access {
 			wp_safe_redirect( add_query_arg( 'nhrrob_secure_wasnt_expired', 1, wp_login_url() ) );
 			exit;
 		}
-		// One use: the token goes first, whatever happens next.
-		delete_transient( $key );
+		// One use: claim the token before changing anything. Two requests racing the
+		// same link both read it above; only the one whose delete wins may continue.
+		// The remaining time is kept so a failed step below can put the link back.
+		$left = (int) get_transient_timeout( $key ) - time();
+		if ( true !== delete_transient( $key ) ) {
+			wp_safe_redirect( add_query_arg( 'nhrrob_secure_wasnt_expired', 1, wp_login_url() ) );
+			exit;
+		}
 
 		reset_password( $user, wp_generate_password( 64, true, true ) );
 		\WP_Session_Tokens::get_instance( $user->ID )->destroy_all();
-		$this->revoke_app_passwords( $user->ID );
-		delete_user_meta( $user->ID, self::META_KNOWN );
+		$revoked = $this->revoke_app_passwords( $user->ID );
+		if ( ! $revoked ) {
+			// The password and sessions are already gone, so what is left can wait:
+			// keep the link alive for its remaining time and say recovery is partial.
+			set_transient( $key, [ 'u' => (int) $user->ID ], $left > 0 ? $left : HOUR_IN_SECONDS );
+			Activity::record( 'user', 'wasnt_me_partial', $user->user_login, Activity::CRITICAL, [ 'user' => 0 ] );
+			if ( get_current_user_id() === $user->ID ) {
+				wp_clear_auth_cookie();
+				wp_set_current_user( 0 );
+			}
+			wp_safe_redirect( add_query_arg( 'nhrrob_secure_wasnt_partial', 1, wp_login_url() ) );
+			exit;
+		}
+		// An empty list, not a deleted row: a deleted row reads as "first sign-in
+		// after switching on", which would stay silent about the next new browser.
+		update_user_meta( $user->ID, self::META_KNOWN, [] );
 		Activity::record( 'user', 'wasnt_me', $user->user_login, Activity::CRITICAL, [ 'user' => 0 ] );
 
 		if ( get_current_user_id() === $user->ID ) {
@@ -332,17 +352,18 @@ class Access {
 	 * Take every application password away.
 	 *
 	 * @param int $user_id User id.
-	 * @return void
+	 * @return bool True when none are left (or the class is unavailable).
 	 */
 	private function revoke_app_passwords( $user_id ) {
 		if ( ! class_exists( 'WP_Application_Passwords' ) || ! method_exists( 'WP_Application_Passwords', 'get_user_application_passwords' ) || ! method_exists( 'WP_Application_Passwords', 'delete_application_password' ) ) {
-			return;
+			return true;
 		}
 		foreach ( \WP_Application_Passwords::get_user_application_passwords( $user_id ) as $item ) {
-			if ( isset( $item['uuid'] ) ) {
-				\WP_Application_Passwords::delete_application_password( $user_id, $item['uuid'] );
+			if ( isset( $item['uuid'] ) && is_wp_error( \WP_Application_Passwords::delete_application_password( $user_id, $item['uuid'] ) ) ) {
+				return false;
 			}
 		}
+		return ! \WP_Application_Passwords::get_user_application_passwords( $user_id );
 	}
 
 	/**
@@ -359,6 +380,10 @@ class Access {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a flag that only selects a message.
 		if ( isset( $_GET['nhrrob_secure_wasnt_expired'] ) && $errors instanceof \WP_Error ) {
 			$errors->add( 'nhrrob_secure_wasnt_expired', __( 'That link has expired or was already used. If it was not you who signed in, use the lost-password form below to choose a new password.', 'nhrrob-secure' ), 'message' );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a flag that only selects a message.
+		if ( isset( $_GET['nhrrob_secure_wasnt_partial'] ) && $errors instanceof \WP_Error ) {
+			$errors->add( 'nhrrob_secure_wasnt_partial', __( 'Partly done. Every sign-in was ended and the password no longer works, but an application password could not be cleared. Open the same link again to finish, or remove it under Users → Profile → Application Passwords.', 'nhrrob-secure' ), 'message' );
 		}
 		return $errors;
 	}

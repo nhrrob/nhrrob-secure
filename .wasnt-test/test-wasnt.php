@@ -2,8 +2,8 @@
 // phpcs:ignoreFile -- dev-only harness, never shipped.
 /**
  * Test-only harness for issue 30. Dev only, never shipped.
- * Run inside WordPress: wp eval-file .wasnt-test/test-wasnt.php
- * Arg: --pass=<admin password>
+ * Run inside WordPress: WASNT_PASS=<admin password> wp eval-file .wasnt-test/test-wasnt.php
+ * Needs the mail capture mu-plugin writing /tmp/wasnt-mail.log.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 global $wpdb;
 
-$args    = \WP_CLI::get_runner()->arguments;
-$pass    = isset( $args['pass'] ) ? (string) $args['pass'] : ( getenv( 'WASNT_PASS' ) ? getenv( 'WASNT_PASS' ) : '' );
+wp_cache_flush();
+$pass    = getenv( 'WASNT_PASS' ) ? getenv( 'WASNT_PASS' ) : '';
 $fail    = [];
 $checks  = 0;
 $check   = function ( $label, $ok ) use ( &$fail, &$checks ) {
@@ -26,7 +26,7 @@ $check   = function ( $label, $ok ) use ( &$fail, &$checks ) {
 
 $admin = get_user_by( 'login', 'admin' );
 if ( ! $admin || '' === $pass ) {
-	echo "Need an admin user and --pass\n";
+	echo "Need an admin user and the WASNT_PASS env var\n";
 	exit( 2 );
 }
 
@@ -38,7 +38,11 @@ delete_user_meta( $admin->ID, \NHRRob\Secure\Services\Access::META_KNOWN );
 
 // Grab every mail. Mail is sent during the sign-in HTTP request, in another
 // PHP process, so the harness reads the captures the mu-plugin wrote to a file.
+// Start from an empty file so leftovers from an earlier run cannot pass as new.
 $mail_file = '/tmp/wasnt-mail.log';
+if ( file_exists( $mail_file ) ) {
+	unlink( $mail_file );
+}
 $collect = function () use ( $mail_file ) {
 	$found = [];
 	if ( is_readable( $mail_file ) ) {
@@ -159,19 +163,23 @@ if ( class_exists( 'WP_Application_Passwords' ) ) {
 	$check( 'application password created', is_array( \WP_Application_Passwords::get_user_application_passwords( $admin->ID ) ) && count( \WP_Application_Passwords::get_user_application_passwords( $admin->ID ) ) > 0 );
 }
 $rows_before = count( \NHRRob\Secure\Core\Activity::rows() );
-list( $code, $rbody ) = $get( $link );
-$check( 'link redirects to the sign-in page with the secured flag', 302 === $code );
+list( $code, $rbody, $rjar, $rhead ) = $get( $link );
+$check( 'link redirects to the sign-in page with the secured flag', 302 === $code && false !== strpos( $rhead, 'nhrrob_secure_secured=1' ) );
 // The reset ran in the HTTP request; this process still holds the old rows cached.
 wp_cache_flush();
 $sessions_after = count( \WP_Session_Tokens::get_instance( $admin->ID )->get_all() );
 $check( 'all sessions ended (' . $sessions_before . ' before, ' . $sessions_after . ' after)', 0 === $sessions_after );
 $u2 = get_userdata( $admin->ID );
 $check( 'old password no longer works', ! wp_check_password( $pass, $u2->user_pass ) );
+$hash_after_reset = $u2->user_pass;
 if ( class_exists( 'WP_Application_Passwords' ) ) {
 	$apps = \WP_Application_Passwords::get_user_application_passwords( $admin->ID );
 	$check( 'application passwords cleared', ! is_array( $apps ) || 0 === count( $apps ) );
 }
-$check( 'known browsers forgotten', '' === (string) get_user_meta( $admin->ID, \NHRRob\Secure\Services\Access::META_KNOWN, true ) );
+// Forgotten means an empty list. A deleted row would read as "first sign-in"
+// and stay silent about the next new browser.
+$known_after = get_user_meta( $admin->ID, \NHRRob\Secure\Services\Access::META_KNOWN, true );
+$check( 'known browsers forgotten (empty list kept)', is_array( $known_after ) && 0 === count( $known_after ) );
 $logged = false;
 foreach ( \NHRRob\Secure\Core\Activity::rows() as $row ) {
 	if ( 'user' === $row['k'] && 'wasnt_me' === $row['a'] ) {
@@ -181,9 +189,11 @@ foreach ( \NHRRob\Secure\Core\Activity::rows() as $row ) {
 }
 $check( 'event logged', $logged );
 
-// 5. The link works once.
-list( $code ) = $get( $link );
-$check( 'second open reports expired (redirect)', 302 === $code );
+// 5. The link works once: a second open must say expired and change nothing.
+list( $code, $rbody, $rjar, $rhead ) = $get( $link );
+wp_cache_flush();
+$u3 = get_userdata( $admin->ID );
+$check( 'second open reports expired and changes nothing', 302 === $code && false !== strpos( $rhead, 'nhrrob_secure_wasnt_expired=1' ) && $u3 && $hash_after_reset === $u3->user_pass );
 
 	// 6. Moved login address: the link target still answers, and the redirect goes to the moved page.
 \NHRRob\Secure\Core\Settings::update( [ 'login_url_enabled' => true, 'login_slug' => 'wasnt-test-door' ] );

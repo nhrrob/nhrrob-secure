@@ -366,6 +366,10 @@ class Activity {
 				/* translators: %s: username. */
 				$text = sprintf( __( '"This wasn\'t me" was opened for %s: every session ended, application passwords cleared and the password made unusable', 'nhrrob-secure' ), $label );
 				break;
+			case 'user:wasnt_me_partial':
+				/* translators: %s: username. */
+				$text = sprintf( __( '"This wasn\'t me" was opened for %s, but an application password could not be cleared; the link stays valid to finish', 'nhrrob-secure' ), $label );
+				break;
 			case 'plugin:activated':
 			case 'plugin:deactivated':
 			case 'plugin:installed':
