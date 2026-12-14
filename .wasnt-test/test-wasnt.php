@@ -58,7 +58,12 @@ $latest = function ( $needle ) use ( &$mail ) {
 $link_from = function ( $body ) {
 	return preg_match( '#https?://[^\s]+nhrrob_secure_wasnt=[A-Za-z0-9]+#', $body, $m ) ? $m[0] : '';
 };
-$get = function ( $url, $cookies = [] ) {
+// The harness runs inside the container; localhost there is the container itself.
+$rewrite = function ( $url ) {
+	return str_replace( 'http://localhost:8899', 'http://host.docker.internal:8899', $url );
+};
+$get = function ( $url, $cookies = [] ) use ( $rewrite ) {
+	$url = $rewrite( $url );
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_init -- test harness.
 	$ch = curl_init( $url );
 	curl_setopt_array(
@@ -88,11 +93,11 @@ $get = function ( $url, $cookies = [] ) {
 	}
 	return [ $code, $body, $jar, $head ];
 };
-$login = function ( $ua ) use ( $get, $pass ) {
+$login = function ( $ua ) use ( $get, $pass, $rewrite ) {
 	$jar = [];
 	$r   = $get( wp_login_url(), $jar );
 	$jar = $r[2];
-	$ch  = curl_init( wp_login_url() );
+	$ch  = curl_init( $rewrite( wp_login_url() ) );
 	$body = 'log=admin&pwd=' . urlencode( $pass ) . '&wp-submit=Log+In&redirect_to=' . urlencode( admin_url() ) . '&testcookie=1';
 	curl_setopt_array(
 		$ch,
@@ -123,6 +128,7 @@ $login = function ( $ua ) use ( $get, $pass ) {
 };
 
 // 1. First sign-in teaches the browser; no mail.
+$mail = [];
 list( $code, $jar ) = $login( 'WasntTest Browser A' );
 $check( 'first sign-in works', 302 === $code || 200 === $code );
 $known = get_user_meta( $admin->ID, \NHRRob\Secure\Services\Access::META_KNOWN, true );
@@ -174,6 +180,11 @@ $check( 'second open reports expired (redirect)', 302 === $code );
 \NHRRob\Secure\Core\Settings::flush();
 $url  = \NHRRob\Secure\Services\LoginUrl::url();
 $test = \NHRRob\Secure\Services\LoginUrl::test( 'wasnt-test-door' );
+if ( 'unknown' === $test ) {
+	// The site cannot reach its own localhost from inside the container; fetch the moved address from here instead.
+	$r    = $get( \NHRRob\Secure\Services\LoginUrl::url( 'wasnt-test-door' ) );
+	$test = false !== strpos( $r[1], 'id="loginform"' ) ? 'ok' : 'failed';
+}
 $check( 'moved login address serves the form (' . $test . ')', 'ok' === $test );
 list( $code, $rbody ) = $get( add_query_arg( 'nhrrob_secure_wasnt', 'bogus-token', home_url( '/' ) ) );
 $check( 'home page wasnt-me param handled without a server error', $code < 500 );

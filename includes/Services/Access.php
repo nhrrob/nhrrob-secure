@@ -234,16 +234,6 @@ class Access {
 		if ( 2 === count( $parts ) && (int) $parts[0] === (int) $user->ID && in_array( hash( 'sha256', $parts[1] ), $known, true ) ) {
 			return;
 		}
-		// The cookie path runs inside set_logged_in_cookie(): on a first sign-in the
-		// browser has sent no known-browser cookie yet, and the cookie queued for it
-		// now would be stored on a redirect the browser may not keep. Teach it from
-		// the next request instead, which arrives with the cookie when it is known.
-		if ( $from_cookie && ! headers_sent() ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only checked for presence, never output.
-			if ( ! isset( $_COOKIE[ $name ] ) ) {
-				return;
-			}
-		}
 
 		$token   = wp_generate_password( 40, false );
 		$known[] = hash( 'sha256', $token );
