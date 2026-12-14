@@ -168,8 +168,7 @@ class Access {
 	}
 
 	/**
-	 * wp_login also fires when the cookie was set just before; a sign-in that
-	 * only set a cookie comes here instead.
+	 * Catch sign-ins that only set a cookie, where wp_login never fires.
 	 *
 	 * @param string $cookie     Cookie value (unused).
 	 * @param int    $expire     Cookie expiry (unused).

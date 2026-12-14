@@ -1,4 +1,5 @@
 <?php
+// phpcs:ignoreFile -- dev-only harness, never shipped.
 /**
  * Test-only harness for issue 30. Dev only, never shipped.
  * Run inside WordPress: wp eval-file .wasnt-test/test-wasnt.php
