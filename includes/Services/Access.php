@@ -164,7 +164,8 @@ class Access {
 	 * @return void
 	 */
 	public function notify( $login, $user ) {
-		$this->check( $user, false );
+		unset( $login );
+		$this->check( $user );
 	}
 
 	/**
@@ -183,7 +184,7 @@ class Access {
 		if ( $this->notified || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || wp_doing_ajax() ) {
 			return;
 		}
-		$this->check( get_userdata( (int) $user_id ), true );
+		$this->check( get_userdata( (int) $user_id ) );
 	}
 
 	/**
@@ -215,11 +216,10 @@ class Access {
 	/**
 	 * After a sign-in: mark the browser as known, and email the user when it was not.
 	 *
-	 * @param \WP_User|false $user       User.
-	 * @param bool           $from_cookie Whether this came from set_logged_in_cookie.
+	 * @param \WP_User|false $user User.
 	 * @return void
 	 */
-	private function check( $user, $from_cookie ) {
+	private function check( $user ) {
 		if ( $this->notified ) {
 			return;
 		}
