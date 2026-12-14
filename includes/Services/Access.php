@@ -291,6 +291,21 @@ class Access {
 	}
 
 	/**
+	 * Seconds left on a wasnt-me transient. There is no core getter for the
+	 * timeout, so read the option (or miss on a persistent object cache).
+	 *
+	 * @param string $key Transient key.
+	 * @return int
+	 */
+	private static function wasnt_left( $key ) {
+		if ( wp_using_ext_object_cache() ) {
+			return self::WASNT_TTL;
+		}
+		$timeout = (int) get_option( '_transient_timeout_' . $key, 0 );
+		return $timeout > 0 ? max( 0, $timeout - time() ) : self::WASNT_TTL;
+	}
+
+	/**
 	 * The link was opened: end every session, take every application password
 	 * away, forget the known browsers, and give the account a password nobody
 	 * knows. The owner then chooses a new one through the lost-password form.
@@ -313,8 +328,8 @@ class Access {
 		}
 		// One use: claim the token before changing anything. Two requests racing the
 		// same link both read it above; only the one whose delete wins may continue.
-		// The remaining time is kept so a failed step below can put the link back.
-		$left = (int) get_transient_timeout( $key ) - time();
+		// The clock is kept so a failed step below can put the link back.
+		$left = self::wasnt_left( $key );
 		if ( true !== delete_transient( $key ) ) {
 			wp_safe_redirect( add_query_arg( 'nhrrob_secure_wasnt_expired', 1, wp_login_url() ) );
 			exit;
