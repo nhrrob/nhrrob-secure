@@ -93,9 +93,8 @@ $get = function ( $url, $cookies = [] ) use ( $rewrite ) {
 	}
 	return [ $code, $body, $jar, $head ];
 };
-$login = function ( $ua ) use ( $get, $pass, $rewrite ) {
-	// A brand new browser: fresh jar, and a user agent it has never used.
-	$jar = [];
+$login = function ( $ua, $jar_in = [] ) use ( $get, $pass, $rewrite ) {
+	$jar = $jar_in;
 	$r   = $get( wp_login_url(), $jar );
 	$jar = $r[2];
 	$ch  = curl_init( $rewrite( wp_login_url() ) );
@@ -136,7 +135,7 @@ $known = get_user_meta( $admin->ID, \NHRRob\Secure\Services\Access::META_KNOWN, 
 $check( 'first sign-in teaches the browser and sends no mail', is_array( $known ) && '' === $latest( 'New sign-in to your account' ) );
 
 // 2. Same browser jar again: no mail.
-list( $code, $jar ) = $login( 'WasntTest Browser A' );
+list( $code, $jar ) = $login( 'WasntTest Browser A', $jar );
 $check( 'known browser sends no mail', '' === $latest( 'New sign-in to your account' ) );
 
 // 3. New browser: mail with a link.
