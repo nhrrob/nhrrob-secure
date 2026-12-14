@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 global $wpdb;
 
 $args    = \WP_CLI::get_runner()->arguments;
-$pass    = isset( $args['pass'] ) ? (string) $args['pass'] : '';
+$pass    = isset( $args['pass'] ) ? (string) $args['pass'] : ( getenv( 'WASNT_PASS' ) ? getenv( 'WASNT_PASS' ) : '' );
 $fail    = [];
 $checks  = 0;
 $check   = function ( $label, $ok ) use ( &$fail, &$checks ) {
@@ -141,9 +141,8 @@ $check( 'new browser sends mail with a wasnt-me link', '' !== $link );
 
 // 4. An application password exists, then the link is opened.
 if ( class_exists( 'WP_Application_Passwords' ) ) {
-	$uuid = wp_generate_uuid4();
-	\WP_Application_Passwords::create_new_application_password( $admin->ID, [ 'app_id' => $uuid, 'name' => 'wasnt-test' ] );
-	$check( 'application password created', is_array( \WP_Application_Passwords::get( $admin->ID ) ) && count( \WP_Application_Passwords::get( $admin->ID ) ) > 0 );
+	\WP_Application_Passwords::create_new_application_password( $admin->ID, [ 'name' => 'wasnt-test' ] );
+	$check( 'application password created', is_array( \WP_Application_Passwords::get_user_application_passwords( $admin->ID ) ) && count( \WP_Application_Passwords::get_user_application_passwords( $admin->ID ) ) > 0 );
 }
 $rows_before = count( \NHRRob\Secure\Core\Activity::rows() );
 list( $code, $rbody ) = $get( $link );
@@ -153,7 +152,7 @@ $check( 'all sessions ended (' . $sessions_before . ' before, ' . $sessions_afte
 $u2 = get_userdata( $admin->ID );
 $check( 'old password no longer works', ! wp_check_password( $pass, $u2->user_pass ) );
 if ( class_exists( 'WP_Application_Passwords' ) ) {
-	$apps = \WP_Application_Passwords::get( $admin->ID );
+	$apps = \WP_Application_Passwords::get_user_application_passwords( $admin->ID );
 	$check( 'application passwords cleared', ! is_array( $apps ) || 0 === count( $apps ) );
 }
 $check( 'known browsers forgotten', '' === (string) get_user_meta( $admin->ID, \NHRRob\Secure\Services\Access::META_KNOWN, true ) );

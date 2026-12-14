@@ -339,22 +339,19 @@ class Access {
 	}
 
 	/**
-	 * Take every application password away. Keyed lists and the old storage
-	 * shape both go.
+	 * Take every application password away.
 	 *
 	 * @param int $user_id User id.
 	 * @return void
 	 */
 	private function revoke_app_passwords( $user_id ) {
-		if ( ! class_exists( 'WP_Application_Passwords' ) || ! method_exists( 'WP_Application_Passwords', 'get' ) ) {
+		if ( ! class_exists( 'WP_Application_Passwords' ) || ! method_exists( 'WP_Application_Passwords', 'get_user_application_passwords' ) || ! method_exists( 'WP_Application_Passwords', 'delete_application_password' ) ) {
 			return;
 		}
-		$passwords = \WP_Application_Passwords::get( $user_id );
-		if ( ! is_array( $passwords ) ) {
-			return;
-		}
-		foreach ( array_keys( $passwords ) as $uuid ) {
-			\WP_Application_Passwords::delete( $user_id, $uuid );
+		foreach ( \WP_Application_Passwords::get_user_application_passwords( $user_id ) as $item ) {
+			if ( isset( $item['uuid'] ) ) {
+				\WP_Application_Passwords::delete_application_password( $user_id, $item['uuid'] );
+			}
 		}
 	}
 
