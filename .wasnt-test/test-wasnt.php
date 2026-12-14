@@ -36,21 +36,28 @@ delete_user_meta( $admin->ID, \NHRRob\Secure\Services\Access::META_KNOWN );
 \NHRRob\Secure\Core\Settings::update( [ 'login_notify' => true, 'login_notify_roles' => [ 'administrator' ], 'login_url_enabled' => false ] );
 \NHRRob\Secure\Core\Settings::flush();
 
-// Grab every mail.
-$mail = [];
-add_filter(
-	'pre_wp_mail',
-	function ( $short, $atts ) use ( &$mail ) {
-		$mail[] = $atts;
-		return true;
-	},
-	10,
-	2
-);
-$latest = function ( $needle ) use ( &$mail ) {
-	for ( $i = count( $mail ) - 1; $i >= 0; --$i ) {
-		if ( false !== strpos( (string) $mail[ $i ]['message'], $needle ) ) {
-			return (string) $mail[ $i ]['message'];
+// Grab every mail. Mail is sent during the sign-in HTTP request, in another
+// PHP process, so the harness reads the captures the mu-plugin wrote to a file.
+$mail_file = '/tmp/wasnt-mail.log';
+$collect = function () use ( $mail_file ) {
+	$found = [];
+	if ( is_readable( $mail_file ) ) {
+		foreach ( file( $mail_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) as $line ) {
+			$row = json_decode( $line, true );
+			if ( is_array( $row ) ) {
+				$found[] = $row;
+			}
+		}
+	}
+	return $found;
+};
+$latest = function ( $needle ) use ( $collect ) {
+	$all = $collect();
+	for ( $i = count( $all ) - 1; $i >= 0; --$i ) {
+		$subject = isset( $all[ $i ]['subject'] ) ? (string) $all[ $i ]['subject'] : '';
+		$message = isset( $all[ $i ]['message'] ) ? (string) $all[ $i ]['message'] : '';
+		if ( false !== strpos( $subject, $needle ) || false !== strpos( $message, $needle ) ) {
+			return $message;
 		}
 	}
 	return '';
@@ -58,9 +65,10 @@ $latest = function ( $needle ) use ( &$mail ) {
 $link_from = function ( $body ) {
 	return preg_match( '#https?://[^\s]+nhrrob_secure_wasnt=[A-Za-z0-9]+#', $body, $m ) ? $m[0] : '';
 };
-// The harness runs inside the container; localhost there is the container itself.
-$rewrite = function ( $url ) {
-	return str_replace( 'http://localhost:8899', 'http://host.docker.internal:8899', $url );
+// The harness runs inside the container; the site URL host is the gateway there.
+$site_host = getenv( 'WASNT_HOST' ) ? getenv( 'WASNT_HOST' ) : 'host.docker.internal';
+$rewrite = function ( $url ) use ( $site_host ) {
+	return preg_replace( '#^https?://[^/]+(:8899)?#', 'http://' . $site_host . ':8899', $url );
 };
 $get = function ( $url, $cookies = [] ) use ( $rewrite ) {
 	$url = $rewrite( $url );
@@ -128,7 +136,6 @@ $login = function ( $ua, $jar_in = [] ) use ( $get, $pass, $rewrite ) {
 };
 
 // 1. First sign-in teaches the browser; no mail.
-$mail = [];
 list( $code, $jar ) = $login( 'WasntTest Browser A' );
 $check( 'first sign-in works', 302 === $code || 200 === $code );
 $known = get_user_meta( $admin->ID, \NHRRob\Secure\Services\Access::META_KNOWN, true );
@@ -175,7 +182,7 @@ $check( 'event logged', $logged );
 list( $code ) = $get( $link );
 $check( 'second open reports expired (redirect)', 302 === $code );
 
-// 6. Moved login address: the link target still answers, and the redirect goes to the moved page.
+	// 6. Moved login address: the link target still answers, and the redirect goes to the moved page.
 \NHRRob\Secure\Core\Settings::update( [ 'login_url_enabled' => true, 'login_slug' => 'wasnt-test-door' ] );
 \NHRRob\Secure\Core\Settings::flush();
 $url  = \NHRRob\Secure\Services\LoginUrl::url();
@@ -191,8 +198,11 @@ $check( 'home page wasnt-me param handled without a server error', $code < 500 )
 \NHRRob\Secure\Core\Settings::update( [ 'login_url_enabled' => false, 'login_slug' => '' ] );
 \NHRRob\Secure\Core\Settings::flush();
 
-// Restore a known password for later runs.
+// Restore a known password for later runs. The checks above read the meta
+// cache, which the HTTP requests refreshed; drop it so the restore is final.
+wp_cache_delete( $admin->ID, 'user_meta' );
 wp_set_password( $pass, $admin->ID );
+wp_cache_delete( $admin->ID, 'user_meta' );
 
 echo "RESULT: {$checks} checks, " . count( $fail ) . " failed\n";
 foreach ( $fail as $f ) {
