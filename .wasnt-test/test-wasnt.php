@@ -138,6 +138,7 @@ $login = function ( $ua, $jar_in = [] ) use ( $get, $pass, $rewrite ) {
 // 1. First sign-in teaches the browser; no mail.
 list( $code, $jar ) = $login( 'WasntTest Browser A' );
 $check( 'first sign-in works', 302 === $code || 200 === $code );
+wp_cache_flush();
 $known = get_user_meta( $admin->ID, \NHRRob\Secure\Services\Access::META_KNOWN, true );
 $check( 'first sign-in teaches the browser and sends no mail', is_array( $known ) && '' === $latest( 'New sign-in to your account' ) );
 
@@ -160,6 +161,8 @@ if ( class_exists( 'WP_Application_Passwords' ) ) {
 $rows_before = count( \NHRRob\Secure\Core\Activity::rows() );
 list( $code, $rbody ) = $get( $link );
 $check( 'link redirects to the sign-in page with the secured flag', 302 === $code );
+// The reset ran in the HTTP request; this process still holds the old rows cached.
+wp_cache_flush();
 $sessions_after = count( \WP_Session_Tokens::get_instance( $admin->ID )->get_all() );
 $check( 'all sessions ended (' . $sessions_before . ' before, ' . $sessions_after . ' after)', 0 === $sessions_after );
 $u2 = get_userdata( $admin->ID );
