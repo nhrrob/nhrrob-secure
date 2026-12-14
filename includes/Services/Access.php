@@ -312,8 +312,8 @@ class Access {
 		if ( ! isset( $_GET['nhrrob_secure_wasnt'] ) ) {
 			return;
 		}
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- hashed on the next line, never output.
-		$token = isset( $_GET['nhrrob_secure_wasnt'] ) ? sanitize_text_field( wp_unslash( $_GET['nhrrob_secure_wasnt'] ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the one-time token in the link is the authorization, and it is hashed on the next line, never output.
+		$token = isset( $_GET['nhrrob_secure_wasnt'] ) ? sanitize_text_field( wp_unslash( $_GET['nhrrob_secure_wasnt'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- same token.
 		$key   = self::WASNT_ACTION . '_' . hash( 'sha256', $token );
 		$data  = '' !== $token ? get_transient( $key ) : false;
 		$user  = is_array( $data ) && isset( $data['u'] ) ? get_userdata( (int) $data['u'] ) : false;
