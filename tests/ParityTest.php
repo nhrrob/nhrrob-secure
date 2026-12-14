@@ -165,6 +165,18 @@ class ParityTest extends TestCase {
 		$this->assertTrue( Access::is_over( 500, 1000 ) );
 	}
 
+	public function testSignInMailRoles() {
+		$this->assertTrue( Access::in_notify_roles( [ 'administrator' ], [ 'administrator' ], false ) );
+		$this->assertTrue( Access::in_notify_roles( [ 'editor', 'administrator' ], [ 'administrator' ], false ) );
+		$this->assertFalse( Access::in_notify_roles( [ 'editor' ], [ 'administrator' ], false ) );
+		$this->assertFalse( Access::in_notify_roles( [ 'subscriber' ], [ 'administrator' ], false ) );
+		// A super admin has no administrator role on a single site row, but counts as one.
+		$this->assertTrue( Access::in_notify_roles( [], [ 'administrator' ], true ) );
+		$this->assertFalse( Access::in_notify_roles( [], [ 'editor' ], true ) );
+		$this->assertFalse( Access::in_notify_roles( [ 'administrator' ], [], false ) );
+		$this->assertFalse( Access::in_notify_roles( [], [], true ) );
+	}
+
 	public function testPastedAddressList() {
 		$list = SecurityController::parse_list( "203.0.113.5\n198.51.100.0/24  # office\r\n\n2001:db8::/48, 192.0.2.1 ; 192.0.2.2 # two more\n#only a comment\n" );
 		$this->assertSame( [ '203.0.113.5', '198.51.100.0/24', '2001:db8::/48', '192.0.2.1', '192.0.2.2' ], array_column( $list, 'range' ) );

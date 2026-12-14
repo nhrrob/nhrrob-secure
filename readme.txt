@@ -39,7 +39,7 @@ Everything lives in one screen under **Tools → Secure**, with a light and a da
 * **Generic sign-in errors**, so the form does not confirm that a username exists.
 * **Bot check** with Cloudflare Turnstile, Google reCAPTCHA (v2 or v3) or hCaptcha on the sign-in, register and lost-password forms and, if you want, on the comment form (optional, with your own keys).
 * **Bot trap.** A hidden field on the registration and comment forms that people never see and form-filling bots fill in. No outside service.
-* **Sign-in notifications.** A user who can edit the site gets an email when their account signs in on a browser it has not used before.
+* **Sign-in notifications.** Users in the roles you choose (administrators by default) get an email when their account signs in on a browser it has not used before. The email has a one-time "This wasn't me" link that ends every session, clears every application password and makes the password unusable until a new one is chosen; it expires after 24 hours and needs no sign-in.
 
 **Users & Sessions**
 

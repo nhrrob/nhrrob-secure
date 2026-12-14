@@ -62,6 +62,7 @@ class Settings {
 			'password_expiry_days'  => 0,
 			'password_force'        => [],
 			'login_notify'          => false,
+			'login_notify_roles'    => [ 'administrator' ],
 			// Users.
 			'idle_timeout'          => 0,
 			'max_sessions'          => 0,
@@ -300,6 +301,7 @@ class Settings {
 				return $value ? $value : [ 'app' ];
 
 			case 'twofa_roles':
+			case 'login_notify_roles':
 				return array_values( array_intersect( array_keys( wp_roles()->roles ), array_map( 'sanitize_key', (array) $value ) ) );
 
 			case 'country_list':

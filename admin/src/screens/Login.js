@@ -643,26 +643,36 @@ export default function Login( { boot, settings, meta, save } ) {
 				icon="mail"
 				actions={ <OnOff on={ settings.login_notify } /> }
 			>
-				<Row
-					label={ __(
-						'Email a user when their account signs in on a new browser',
-						'nhrrob-secure'
-					) }
-					help={ __(
-						'For accounts that can edit the site. A browser is remembered with a cookie, so a new address or a browser update does not cause mail. The first sign-in after you switch this on only teaches it the browser.',
-						'nhrrob-secure'
-					) }
-					control={
-						<Switch
-							checked={ settings.login_notify }
-							label={ __(
-								'Sign-in notifications',
-								'nhrrob-secure'
-							) }
-							onChange={ ( v ) => save( { login_notify: v } ) }
-						/>
-					}
-				/>
+			<Row
+				label={ __(
+					'Email a user when their account signs in on a new browser',
+					'nhrrob-secure'
+				) }
+				help={ __(
+					'Only to the roles chosen below. A browser is remembered with a cookie, so a new address or a browser update does not cause mail. The first sign-in after you switch this on only teaches it the browser. The email contains a one-time “This wasn’t me” link that ends every session, clears every application password and makes the password unusable until a new one is chosen.',
+					'nhrrob-secure'
+				) }
+				control={
+					<Switch
+						checked={ settings.login_notify }
+						label={ __(
+							'Sign-in notifications',
+							'nhrrob-secure'
+						) }
+						onChange={ ( v ) => save( { login_notify: v } ) }
+					/>
+				}
+			>
+				<Field label={ __( 'Roles that get the email', 'nhrrob-secure' ) }>
+					<Chips
+						items={ roles }
+						selected={ settings.login_notify_roles }
+						onToggle={ ( value, on ) =>
+							toggleIn( 'login_notify_roles', value, on )
+						}
+					/>
+				</Field>
+			</Row>
 			</Panel>
 		</>
 	);

@@ -21,14 +21,28 @@ use NHRRob\Secure\Core\Settings;
  * - An account can be given an end date (support staff, a contractor). After
  *   it the account cannot sign in, its sessions end and its application
  *   passwords stop working. Nothing is deleted.
- * - A user who can edit the site is emailed when their account signs in on a
- *   browser it has not used before. A cookie marks a known browser, so a new
- *   address or a browser update does not cause mail.
+ * - A user in one of the chosen roles is emailed when their account signs in
+ *   on a browser it has not used before. A cookie marks a known browser, so
+ *   a new address or a browser update does not cause mail. The email carries
+ *   a "This wasn't me" link: opening it (no sign-in needed) gets a random
+ *   password nobody knows, ends every session and every application
+ *   password, forgets the known browsers and logs the event. The link works
+ *   once and for 24 hours, and the token is stored only as a hash.
  */
 class Access {
 
 	const META_EXPIRES = 'nhrrob_secure_expires';
 	const META_KNOWN   = 'nhrrob_secure_known';
+
+	const WASNT_ACTION = 'nhrrob_secure_wasnt_me';
+	const WASNT_TTL    = DAY_IN_SECONDS;
+
+	/**
+	 * Whether this sign-in was already checked in this request.
+	 *
+	 * @var bool
+	 */
+	private $notified = false;
 
 	/**
 	 * Register the hooks.
@@ -40,8 +54,12 @@ class Access {
 		add_filter( 'authenticate', [ $this, 'refuse_expired' ], 40 );
 		add_action( 'init', [ $this, 'end_expired' ], 1 );
 		add_filter( 'wp_is_application_passwords_available_for_user', [ $this, 'app_passwords' ], 10, 2 );
+		add_action( 'init', [ $this, 'wasnt_me' ] );
+		add_filter( 'wp_login_errors', [ $this, 'wasnt_notice' ] );
 		if ( Settings::get( 'login_notify' ) ) {
 			add_action( 'wp_login', [ $this, 'notify' ], 20, 2 );
+			// Sign-ins that only set an auth cookie (most social login plugins) never fire wp_login.
+			add_action( 'set_logged_in_cookie', [ $this, 'notify_cookie' ], 20, 6 );
 		}
 	}
 
@@ -141,12 +159,73 @@ class Access {
 	/**
 	 * After a sign-in: mark the browser as known, and email the user when it was not.
 	 *
-	 * @param string   $login Username.
+	 * @param string   $login Username (unused).
 	 * @param \WP_User $user  User.
 	 * @return void
 	 */
 	public function notify( $login, $user ) {
-		if ( ! $user instanceof \WP_User || ! $user->has_cap( 'edit_posts' ) ) {
+		$this->check( $user, false );
+	}
+
+	/**
+	 * wp_login also fires when the cookie was set just before; a sign-in that
+	 * only set a cookie comes here instead.
+	 *
+	 * @param string $cookie     Cookie value (unused).
+	 * @param int    $expire     Cookie expiry (unused).
+	 * @param int    $expiration Session expiry (unused).
+	 * @param int    $user_id    User id.
+	 * @param string $scheme     Cookie scheme (unused).
+	 * @param string $token      Session token (unused).
+	 * @return void
+	 */
+	public function notify_cookie( $cookie, $expire, $expiration, $user_id, $scheme = '', $token = '' ) {
+		unset( $cookie, $expire, $expiration, $scheme, $token );
+		if ( $this->notified || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || wp_doing_ajax() ) {
+			return;
+		}
+		$this->check( get_userdata( (int) $user_id ), true );
+	}
+
+	/**
+	 * Pure decision: is this user in one of the roles that get the email? A
+	 * super admin counts as administrator.
+	 *
+	 * @param string[] $roles          The user's roles.
+	 * @param string[] $wanted         Roles that get the email.
+	 * @param bool     $super_admin    Whether the user is a super admin.
+	 * @return bool
+	 */
+	public static function in_notify_roles( array $roles, array $wanted, $super_admin ) {
+		if ( $super_admin && in_array( 'administrator', $wanted, true ) ) {
+			return true;
+		}
+		return (bool) array_intersect( $roles, $wanted );
+	}
+
+	/**
+	 * Whether the email about this user is wanted now.
+	 *
+	 * @param \WP_User $user User.
+	 * @return bool
+	 */
+	private static function notify_wanted( $user ) {
+		return self::in_notify_roles( (array) $user->roles, (array) Settings::get( 'login_notify_roles' ), is_super_admin( $user->ID ) );
+	}
+
+	/**
+	 * After a sign-in: mark the browser as known, and email the user when it was not.
+	 *
+	 * @param \WP_User|false $user       User.
+	 * @param bool           $from_cookie Whether this came from set_logged_in_cookie.
+	 * @return void
+	 */
+	private function check( $user, $from_cookie ) {
+		if ( $this->notified ) {
+			return;
+		}
+		$this->notified = true;
+		if ( ! $user instanceof \WP_User || ! self::notify_wanted( $user ) ) {
 			return;
 		}
 		$stored = get_user_meta( $user->ID, self::META_KNOWN, true );
@@ -155,6 +234,16 @@ class Access {
 		$parts  = isset( $_COOKIE[ $name ] ) ? explode( '|', sanitize_text_field( wp_unslash( $_COOKIE[ $name ] ) ), 2 ) : [];
 		if ( 2 === count( $parts ) && (int) $parts[0] === (int) $user->ID && in_array( hash( 'sha256', $parts[1] ), $known, true ) ) {
 			return;
+		}
+		// The cookie path runs inside set_logged_in_cookie(): on a first sign-in the
+		// browser has sent no known-browser cookie yet, and the cookie queued for it
+		// now would be stored on a redirect the browser may not keep. Teach it from
+		// the next request instead, which arrives with the cookie when it is known.
+		if ( $from_cookie && ! headers_sent() ) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only checked for presence, never output.
+			if ( ! isset( $_COOKIE[ $name ] ) ) {
+				return;
+			}
 		}
 
 		$token   = wp_generate_password( 40, false );
@@ -170,6 +259,7 @@ class Access {
 			return;
 		}
 		$agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? substr( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ), 0, 160 ) : '';
+		$link  = self::wasnt_link( $user );
 		wp_mail(
 			$user->user_email,
 			/* translators: %s: site name. */
@@ -187,10 +277,103 @@ class Access {
 					/* translators: %s: browser user agent. */
 					sprintf( __( 'Browser: %s', 'nhrrob-secure' ), $agent ),
 					'',
-					__( 'If this was you, there is nothing to do. If it was not, change your password now:', 'nhrrob-secure' ),
-					wp_lostpassword_url(),
+					__( 'If this was you, there is nothing to do.', 'nhrrob-secure' ),
+					'',
+					__( 'If this was not you, open this link within 24 hours. It ends every sign-in on your account, clears every application password and makes your password unusable until you choose a new one. You do not need to sign in first, and it works only once:', 'nhrrob-secure' ),
+					$link ? $link : wp_lostpassword_url(),
 				]
 			)
 		);
+	}
+
+	// ---- "This wasn't me". ----
+
+	/**
+	 * Link for the email, or '' when no token could be stored.
+	 *
+	 * @param \WP_User $user User.
+	 * @return string
+	 */
+	private static function wasnt_link( $user ) {
+		$token = wp_generate_password( 40, false );
+		$key   = self::WASNT_ACTION . '_' . hash( 'sha256', $token );
+		set_transient( $key, [ 'u' => (int) $user->ID ], self::WASNT_TTL );
+		return get_transient( $key ) ? add_query_arg( [ 'nhrrob_secure_wasnt' => $token ], home_url( '/' ) ) : '';
+	}
+
+	/**
+	 * The link was opened: end every session, take every application password
+	 * away, forget the known browsers, and give the account a password nobody
+	 * knows. The owner then chooses a new one through the lost-password form.
+	 *
+	 * @return void
+	 */
+	public function wasnt_me() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the one-time token in the link is the authorization.
+		if ( ! isset( $_GET['nhrrob_secure_wasnt'] ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- hashed on the next line, never output.
+		$token = isset( $_GET['nhrrob_secure_wasnt'] ) ? sanitize_text_field( wp_unslash( $_GET['nhrrob_secure_wasnt'] ) ) : '';
+		$key   = self::WASNT_ACTION . '_' . hash( 'sha256', $token );
+		$data  = '' !== $token ? get_transient( $key ) : false;
+		$user  = is_array( $data ) && isset( $data['u'] ) ? get_userdata( (int) $data['u'] ) : false;
+		if ( ! $user ) {
+			wp_safe_redirect( add_query_arg( 'nhrrob_secure_wasnt_expired', 1, wp_login_url() ) );
+			exit;
+		}
+		// One use: the token goes first, whatever happens next.
+		delete_transient( $key );
+
+		reset_password( $user, wp_generate_password( 64, true, true ) );
+		\WP_Session_Tokens::get_instance( $user->ID )->destroy_all();
+		$this->revoke_app_passwords( $user->ID );
+		delete_user_meta( $user->ID, self::META_KNOWN );
+		Activity::record( 'user', 'wasnt_me', $user->user_login, Activity::CRITICAL, [ 'user' => 0 ] );
+
+		if ( get_current_user_id() === $user->ID ) {
+			wp_clear_auth_cookie();
+			wp_set_current_user( 0 );
+		}
+		wp_safe_redirect( add_query_arg( 'nhrrob_secure_secured', 1, wp_login_url() ) );
+		exit;
+	}
+
+	/**
+	 * Take every application password away. Keyed lists and the old storage
+	 * shape both go.
+	 *
+	 * @param int $user_id User id.
+	 * @return void
+	 */
+	private function revoke_app_passwords( $user_id ) {
+		if ( ! class_exists( 'WP_Application_Passwords' ) || ! method_exists( 'WP_Application_Passwords', 'get' ) ) {
+			return;
+		}
+		$passwords = \WP_Application_Passwords::get( $user_id );
+		if ( ! is_array( $passwords ) ) {
+			return;
+		}
+		foreach ( array_keys( $passwords ) as $uuid ) {
+			\WP_Application_Passwords::delete( $user_id, $uuid );
+		}
+	}
+
+	/**
+	 * Explain a "wasn't me" result on the sign-in screen.
+	 *
+	 * @param \WP_Error $errors Sign-in screen messages.
+	 * @return \WP_Error
+	 */
+	public function wasnt_notice( $errors ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a flag that only selects a message.
+		if ( isset( $_GET['nhrrob_secure_secured'] ) && $errors instanceof \WP_Error ) {
+			$errors->add( 'nhrrob_secure_secured', __( 'Done. Every sign-in on this account has been ended and the password no longer works. Choose a new one with the lost-password form below, then sign in again.', 'nhrrob-secure' ), 'message' );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a flag that only selects a message.
+		if ( isset( $_GET['nhrrob_secure_wasnt_expired'] ) && $errors instanceof \WP_Error ) {
+			$errors->add( 'nhrrob_secure_wasnt_expired', __( 'That link has expired or was already used. If it was not you who signed in, use the lost-password form below to choose a new password.', 'nhrrob-secure' ), 'message' );
+		}
+		return $errors;
 	}
 }
