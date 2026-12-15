@@ -185,10 +185,14 @@ class TwoFactor {
 					's' => self::encrypt( $secret ),
 				]
 			);
+			$issuer = Totp::issuer( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), home_url() );
 			return [
-				'method' => 'app',
-				'secret' => $secret,
-				'uri'    => Totp::uri( $secret, $user->user_email, Totp::issuer( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), home_url() ) ),
+				'method'  => 'app',
+				'secret'  => $secret,
+				'uri'     => Totp::uri( $secret, $user->user_email, $issuer ),
+				// The setup step lets the user rename the entry and rebuilds the address from these.
+				'issuer'  => $issuer,
+				'account' => $user->user_email,
 			];
 		}
 

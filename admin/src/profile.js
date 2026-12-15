@@ -52,6 +52,40 @@ function Qr( { text } ) {
 	);
 }
 
+// rawurlencode() as PHP does it, so the address matches Totp::uri().
+const rawurlencode = ( text ) =>
+	encodeURIComponent( text ).replace(
+		/[!'()*]/g,
+		( c ) => '%' + c.charCodeAt( 0 ).toString( 16 ).toUpperCase()
+	);
+
+/**
+ * The otpauth:// address for the name the user typed: cleaned like a text
+ * field, the default when empty, and built the way Totp::uri() builds it.
+ *
+ * @param {Object} setup What /2fa/begin returned.
+ * @param {string} name  Name typed for the app entry.
+ * @return {string} Address for the QR code.
+ */
+function otpauth( setup, name ) {
+	const issuer = (
+		name
+			.replace( /<[^>]*>?/g, '' )
+			.replace( /\s+/g, ' ' )
+			.trim() || setup.issuer
+	).replace( /:/g, ' ' );
+	return (
+		'otpauth://totp/' +
+		rawurlencode( issuer ) +
+		':' +
+		rawurlencode( setup.account ) +
+		'?secret=' +
+		setup.secret +
+		'&issuer=' +
+		rawurlencode( issuer )
+	);
+}
+
 /**
  * Text input that runs an action on Enter instead of submitting the profile form around it.
  *
@@ -78,6 +112,7 @@ function App() {
 	const [ status, setStatus ] = useState( null );
 	const [ setup, setSetup ] = useState( null );
 	const [ code, setCode ] = useState( '' );
+	const [ name, setName ] = useState( '' );
 	const [ password, setPassword ] = useState( '' );
 	const [ ask, setAsk ] = useState( '' ); // 'disable' | 'recovery'
 	const [ codes, setCodes ] = useState( null );
@@ -108,6 +143,7 @@ function App() {
 		const res = await call( '/begin', { method } );
 		if ( res ) {
 			setCode( '' );
+			setName( res.issuer || '' );
 			setSetup( res );
 		}
 	};
@@ -250,7 +286,21 @@ function App() {
 								'nhrrob-secure'
 							) }
 						</p>
-						<Qr text={ setup.uri } />
+						<p>
+							<label htmlFor="nhrrob-secure-2fa-name">
+								{ __( 'Name in the app', 'nhrrob-secure' ) }
+							</label>
+							<br />
+							<Input
+								id="nhrrob-secure-2fa-name"
+								type="text"
+								maxLength={ 100 }
+								value={ name }
+								onChange={ ( e ) => setName( e.target.value ) }
+								onEnter={ () => {} }
+							/>
+						</p>
+						<Qr text={ otpauth( setup, name ) } />
 						<p>
 							<code className="nhrrob-secure-profile__secret">
 								{ setup.secret
