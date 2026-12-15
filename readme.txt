@@ -40,6 +40,7 @@ Everything lives in one screen under **Tools → Secure**, with a light and a da
 * **Bot check** with Cloudflare Turnstile, Google reCAPTCHA (v2 or v3) or hCaptcha on the sign-in, register and lost-password forms and, if you want, on the comment form (optional, with your own keys).
 * **Bot trap.** A hidden field on the registration and comment forms that people never see and form-filling bots fill in. No outside service.
 * **Sign-in notifications.** A user who can edit the site gets an email when their account signs in on a browser it has not used before.
+* **New-country alerts.** Users of the roles you choose get an email when their account signs in from a country it has not signed in from before (when your site is behind Cloudflare).
 
 **Users & Sessions**
 

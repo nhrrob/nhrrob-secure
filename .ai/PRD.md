@@ -278,6 +278,11 @@ Status values: `to do` · `done` (built and verified; the note says how) · `cov
 - **#22** Site Health row names the plugin (title, "Secure" badge, first line); critical only when the score is under 80 **and** a high/critical check failed.
 - **#21** authenticator issuer "Site name (example.com/blog)". **#20** recovery-code buttons in their own row. **#19** 406 counts as protected. **#12** reload after a failed sign-in on the moved address no longer asks to resubmit. **#11** rules (and the check) also cover WordPress's root `readme.html` and `license.txt`; DB_VERSION 2.3.0 rewrites the rules on sites that have protection on.
 
+### 4.9 Alert on a sign-in from a new country (#31, 2026-12-15)
+
+- `Services\NewCountry` on `wp_login`: emails the user when an account of a chosen role (`country_notify`, `country_notify_roles`) signs in from a country it has not used, by the country rule's Cloudflare header. Known countries in user meta `nhrrob_secure_countries` (last 20); the first sign-in only learns.
+- **Left out:** a copy to the alert address, an activity row, a test (not blocker-type), any lookup without Cloudflare.
+
 ## 5. Backlog (after 2.1; all free if they ship)
 
 Built since this list was written and removed from it: passkeys, file-change monitoring, the database scan, the weekly summary and the Network Admin screen (all §4.4).

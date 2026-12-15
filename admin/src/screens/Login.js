@@ -641,7 +641,11 @@ export default function Login( { boot, settings, meta, save } ) {
 			<Panel
 				title={ __( 'Sign-in notifications', 'nhrrob-secure' ) }
 				icon="mail"
-				actions={ <OnOff on={ settings.login_notify } /> }
+				actions={
+					<OnOff
+						on={ settings.login_notify || settings.country_notify }
+					/>
+				}
 			>
 				<Row
 					label={ __(
@@ -663,6 +667,44 @@ export default function Login( { boot, settings, meta, save } ) {
 						/>
 					}
 				/>
+				<Row
+					label={ __(
+						'Email a user when their account signs in from a new country',
+						'nhrrob-secure'
+					) }
+					help={ __(
+						'Each account remembers the countries it has signed in from. The first sign-in after you switch this on only teaches it the country.',
+						'nhrrob-secure'
+					) }
+					control={
+						<Switch
+							checked={ settings.country_notify }
+							label={ __(
+								'New country notifications',
+								'nhrrob-secure'
+							) }
+							onChange={ ( v ) => save( { country_notify: v } ) }
+						/>
+					}
+				>
+					{ settings.country_notify && (
+						<Chips
+							items={ roles }
+							selected={ settings.country_notify_roles }
+							onToggle={ ( value, on ) =>
+								toggleIn( 'country_notify_roles', value, on )
+							}
+						/>
+					) }
+				</Row>
+				{ settings.country_notify && ! meta.cloudflare && (
+					<Note tone="warn">
+						{ __(
+							'The country comes from Cloudflare. This request did not come through Cloudflare, so no country is known and nothing is sent.',
+							'nhrrob-secure'
+						) }
+					</Note>
+				) }
 			</Panel>
 		</>
 	);

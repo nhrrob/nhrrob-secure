@@ -25,6 +25,7 @@ use NHRRob\Secure\Services\Honeypot;
 use NHRRob\Secure\Services\LoginGuard;
 use NHRRob\Secure\Services\LoginUrl;
 use NHRRob\Secure\Services\Monitor;
+use NHRRob\Secure\Services\NewCountry;
 use NHRRob\Secure\Services\Schedule;
 use NHRRob\Secure\Services\Sessions;
 use NHRRob\Secure\Services\BotCheck;
@@ -68,6 +69,7 @@ class Bootstrap {
 		( new BotCheck() )->hooks();
 		( new Honeypot() )->hooks();
 		( new Access() )->hooks();
+		( new NewCountry() )->hooks();
 		( new TwoFactor() )->hooks();
 		( new Sessions() )->hooks();
 		( new Hardening() )->hooks();
