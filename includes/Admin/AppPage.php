@@ -95,7 +95,14 @@ class AppPage {
 	 * @return string[]
 	 */
 	public function action_links( $links ) {
-		$links[] = '<a href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ) . '">' . esc_html__( 'Settings', 'nhrrob-secure' ) . '</a>';
+		// menu_page_url() gives tools.php?page= under Tools, so core highlights
+		// the menu item; admin.php?page= opens the screen but highlights nothing.
+		$url = menu_page_url( self::SLUG, false );
+		if ( '' === $url ) {
+			$url = admin_url( 'admin.php?page=' . self::SLUG );
+		}
+
+		$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'nhrrob-secure' ) . '</a>';
 		return $links;
 	}
 
