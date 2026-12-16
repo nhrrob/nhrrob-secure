@@ -1,0 +1,39 @@
+/* Two-factor step on the sign-in page. */
+#loginform {
+	display: flex;
+	flex-direction: column;
+}
+
+/*
+ * The checkbox comes first in the markup, so the passkey button sends it.
+ * Show it just above Verify.
+ */
+#loginform .forgetmenot {
+	order: 1;
+	float: none;
+	margin-bottom: 16px;
+}
+
+#loginform .submit {
+	order: 2;
+}
+
+#loginform .nhrrob-secure-passkey .button {
+	float: none;
+	width: 100%;
+}
+
+#loginform .nhrrob-secure-error {
+	margin: 8px 0;
+	color: #b32d2e;
+}
+
+#loginform .nhrrob-secure-hint {
+	margin: -8px 0 16px;
+	color: #646970;
+	font-size: 13px;
+}
+
+#loginform .nhrrob-secure-hint--passkey {
+	margin: 16px 0 8px;
+}

@@ -743,36 +743,37 @@ class TwoFactor {
 		if ( '' !== $error ) {
 			$errors->add( 'nhrrob_secure_2fa_code', $error );
 		}
+		wp_enqueue_style( 'nhrrob-secure-two-factor', NHRROB_SECURE_URL . '/assets/css/two-factor.css', [], NHRROB_SECURE_VERSION );
 		wp_enqueue_script( 'nhrrob-secure-two-factor', NHRROB_SECURE_URL . '/assets/js/two-factor.js', [], NHRROB_SECURE_VERSION, true );
 		login_header( __( 'Two-factor code', 'nhrrob-secure' ), '', $errors );
 		?>
 		<form name="nhrrob_secure_2fa_form" id="loginform" action="<?php echo esc_url( add_query_arg( 'action', self::ACTION, wp_login_url() ) ); ?>" method="post">
 			<?php if ( (int) Settings::get( 'twofa_trust_days' ) > 0 ) : ?>
-				<p class="forgetmenot" style="float:none;margin-bottom:16px">
+				<p class="forgetmenot">
 					<input type="checkbox" name="nhrrob_secure_trust" id="nhrrob_secure_trust" value="1" />
 					<label for="nhrrob_secure_trust">
 						<?php
 						/* translators: %d: number of days. */
-						echo esc_html( sprintf( __( 'Don\'t ask again on this browser for %d days', 'nhrrob-secure' ), (int) Settings::get( 'twofa_trust_days' ) ) );
+						echo esc_html( sprintf( __( 'Trust this browser for %d days', 'nhrrob-secure' ), (int) Settings::get( 'twofa_trust_days' ) ) );
 						?>
 					</label>
 				</p>
 			<?php endif; ?>
 			<?php if ( $passkey ) : ?>
-				<p>
-					<button type="button" id="nhrrob_secure_pk_go" data-options="<?php echo esc_attr( wp_json_encode( $passkey ) ); ?>" class="button button-primary button-large" style="float:none;width:100%"><?php esc_html_e( 'Use your passkey', 'nhrrob-secure' ); ?></button>
+				<p class="nhrrob-secure-passkey">
+					<button type="button" id="nhrrob_secure_pk_go" data-options="<?php echo esc_attr( wp_json_encode( $passkey ) ); ?>" class="button button-primary button-large"><?php esc_html_e( 'Use your passkey', 'nhrrob-secure' ); ?></button>
 				</p>
-				<p id="nhrrob_secure_pk_error" style="color:#b32d2e;margin:8px 0" hidden><?php esc_html_e( 'The passkey was not accepted or the request was cancelled. Try again, or use a recovery code.', 'nhrrob-secure' ); ?></p>
+				<p id="nhrrob_secure_pk_error" class="nhrrob-secure-error" hidden><?php esc_html_e( 'The passkey was not accepted or the request was cancelled. Try again, or use a recovery code.', 'nhrrob-secure' ); ?></p>
 				<?php foreach ( [ 'id', 'client', 'auth', 'sig' ] as $part ) : ?>
 					<input type="hidden" name="nhrrob_secure_pk_<?php echo esc_attr( $part ); ?>" id="nhrrob_secure_pk_<?php echo esc_attr( $part ); ?>" value="" />
 				<?php endforeach; ?>
-				<p style="margin:16px 0 8px;color:#646970;font-size:13px"><?php esc_html_e( 'No passkey with you? Enter a recovery code:', 'nhrrob-secure' ); ?></p>
+				<p class="nhrrob-secure-hint nhrrob-secure-hint--passkey"><?php esc_html_e( 'No passkey with you? Enter a recovery code:', 'nhrrob-secure' ); ?></p>
 			<?php endif; ?>
 			<p>
 				<label for="nhrrob_secure_code"><?php esc_html_e( 'Code', 'nhrrob-secure' ); ?></label>
 				<input type="text" name="nhrrob_secure_code" id="nhrrob_secure_code" class="input" size="20" autocomplete="one-time-code" inputmode="text" autofocus />
 			</p>
-			<p style="margin:-8px 0 16px;color:#646970;font-size:13px">
+			<p class="nhrrob-secure-hint">
 				<?php
 				if ( 'passkey' === $method ) {
 					esc_html_e( 'A recovery code signs you in once.', 'nhrrob-secure' );
