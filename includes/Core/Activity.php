@@ -316,6 +316,9 @@ class Activity {
 			case 'login:idle':
 				$text = __( 'Signed out after being idle', 'nhrrob-secure' );
 				break;
+			case 'login:expired':
+				$text = __( 'Signed out when the sign-in reached its time limit', 'nhrrob-secure' );
+				break;
 			case 'user:created':
 				if ( '' !== $detail ) {
 					/* translators: 1: username, 2: role. */

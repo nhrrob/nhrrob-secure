@@ -51,6 +51,7 @@ Everything lives in one screen under **Tools → Secure**, with a light and a da
 * Sign out one user or everyone else, reset a user's two-factor, and automatically sign out idle users who can work in the dashboard (customers and subscribers are left alone).
 * **Password expiry** for administrators and editors, and **"require a new password"** for one user, a role or everyone.
 * **Session limit.** At most the number of sessions you choose per user; the oldest one is ended, so a lost device cannot keep its owner out.
+* **Sign-in length.** Users who can work in the dashboard sign in again after 1, 3 or 7 days, even with "Remember Me"; longer sign-ins already open end on their next page load.
 * **Temporary access.** Give an account an end date, for support staff or a contractor. After it the account cannot sign in and its sessions end; nothing is deleted.
 
 **Firewall**

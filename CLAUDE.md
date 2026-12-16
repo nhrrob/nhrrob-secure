@@ -112,7 +112,7 @@ Gate `can_manage` = `manage_options`. `can_manage_files` adds "super admin on mu
 - Lockouts: a successful sign-in forgives only its own username (`LoginGuard::forgive`); a running lock is never pruned; a probe lock (`px`) keeps an address off the public site at `init`, never off wp-login.php or a signed-in user, and cross-site requests (`Sec-Fetch-Site`) are not counted.
 - The request filter treats a pattern that fails to run as a match (never fail open) and uses atomic groups for comment runs.
 - A quarantined file's name keeps no `.php` (`CodeScan::quarantine_name`): `shell.php` → `shell_php.suspected`.
-- Activity log: sign-ins/sign-outs only for users with `edit_posts`; refused-request rows capped at 200; when full, info rows go before warnings and criticals. The idle timeout also applies only to users with `edit_posts`.
+- Activity log: sign-ins/sign-outs only for users with `edit_posts`; refused-request rows capped at 200; when full, info rows go before warnings and criticals. The idle timeout and the sign-in length (`session_days`) also apply only to users with `edit_posts`.
 - `Schedule::sync()` reads the recurring event only (`Schedule::recurrence`); a run's one-off tick must not be mistaken for the schedule. A phase that dies three times is skipped.
 - The bundles need the `react-jsx-runtime` handle (WordPress 6.6+); `AppPage::jsx_runtime()` provides it on 6.0–6.5, and the entry files fall back to `render()` where `createRoot` is missing. Verified on a clean WordPress 6.0.
 

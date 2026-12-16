@@ -67,6 +67,7 @@ class Settings {
 			// Users.
 			'idle_timeout'          => 0,
 			'max_sessions'          => 0,
+			'session_days'          => 0,
 			// Firewall.
 			'ip_rules'              => [],
 			'request_filter'        => 'off',
@@ -267,6 +268,7 @@ class Settings {
 			'twofa_trust_days'     => [ 0, 90 ],
 			'password_expiry_days' => [ 0, 365 ],
 			'max_sessions'         => [ 0, 20 ],
+			'session_days'         => [ 0, 30 ],
 			'rate_limit_max'       => [ 20, 600 ],
 		];
 

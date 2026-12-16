@@ -703,6 +703,46 @@ export default function Users( { settings, meta, save } ) {
 					) }
 				</Row>
 				<Row
+					label={ __( 'Sign-in length', 'nhrrob-secure' ) }
+					help={ __(
+						'How long a sign-in lasts before the user must sign in again, for users who can work in the dashboard. Longer sign-ins already open end on their next page load.',
+						'nhrrob-secure'
+					) }
+				>
+					<select
+						className="nhrrob-secure-select"
+						aria-label={ __( 'Sign-in length', 'nhrrob-secure' ) }
+						value={ settings.session_days }
+						onChange={ ( e ) =>
+							save( { session_days: e.target.value } )
+						}
+					>
+						<option value="0">
+							{ __( 'WordPress default', 'nhrrob-secure' ) }
+						</option>
+						{ [ 1, 3, 7 ]
+							.concat(
+								[ 0, 1, 3, 7 ].includes( settings.session_days )
+									? []
+									: [ settings.session_days ]
+							)
+							.map( ( days ) => (
+								<option key={ days } value={ days }>
+									{ sprintf(
+										/* translators: %d: number of days. */
+										_n(
+											'%d day',
+											'%d days',
+											days,
+											'nhrrob-secure'
+										),
+										days
+									) }
+								</option>
+							) ) }
+					</select>
+				</Row>
+				<Row
 					label={ __( 'Limit sessions per user', 'nhrrob-secure' ) }
 					help={ __(
 						'When a user signs in on one device too many, their oldest session is ended. The new sign-in is never the one refused, so a lost phone cannot keep its owner out.',

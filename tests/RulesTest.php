@@ -6,6 +6,7 @@ use NHRRob\Secure\Services\Checks;
 use NHRRob\Secure\Services\CodeScan;
 use NHRRob\Secure\Services\Hardening;
 use NHRRob\Secure\Services\LoginGuard;
+use NHRRob\Secure\Services\Sessions;
 use NHRRob\Secure\Services\Vulnerabilities;
 use PHPUnit\Framework\TestCase;
 use WP_Mock;
@@ -62,6 +63,17 @@ class RulesTest extends TestCase {
 		// A visitor cannot plant an address at the front of the chain.
 		$this->assertSame( '8.8.8.8', Ip::resolve( '10.0.0.5', [ 'xff' => '1.2.3.4, 8.8.8.8' ], 'proxy', [] ) );
 		$this->assertSame( '8.8.8.8', Ip::resolve( '192.0.2.10', [ 'xff' => '1.2.3.4, 8.8.8.8, 192.0.2.11' ], 'proxy', [ '192.0.2.0/24' ] ) );
+	}
+
+	public function testSignInLength() {
+		$now = 1800000000;
+		// Off, or a session whose start is unknown: never ended.
+		$this->assertFalse( Sessions::too_long( $now - 90 * DAY_IN_SECONDS, 0, $now ) );
+		$this->assertFalse( Sessions::too_long( 0, 1, $now ) );
+		// Up to the limit it lasts; one second past it ends.
+		$this->assertFalse( Sessions::too_long( $now - DAY_IN_SECONDS, 1, $now ) );
+		$this->assertTrue( Sessions::too_long( $now - DAY_IN_SECONDS - 1, 1, $now ) );
+		$this->assertFalse( Sessions::too_long( $now - 6 * DAY_IN_SECONDS, 7, $now ) );
 	}
 
 	public function testLockoutCounting() {
