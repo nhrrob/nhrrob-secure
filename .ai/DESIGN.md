@@ -57,7 +57,7 @@ Plain words from the owner's side: "sign in", "address" (not IP where the meanin
 
 ## 6. Two-factor on the profile screen
 
-Not part of the app: it uses wp-admin's own buttons, notices and inputs so it looks native on `profile.php`. The QR code is drawn in the browser on a white tile (it must stay black on white in every theme).
+Not part of the app: it uses wp-admin's own buttons, notices and inputs so it looks native on `profile.php`. The QR code is drawn in the browser on a white tile (it must stay black on white in every theme). Every label sits above its input, and the name field belongs to step 1, above the QR code it changes.
 
 ## 7. Brand
 
