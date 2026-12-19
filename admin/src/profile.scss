@@ -2,6 +2,12 @@
 .nhrrob-secure-profile {
 	max-width: 640px;
 
+	label {
+		display: block;
+		margin-bottom: 4px;
+		font-weight: 600;
+	}
+
 	&__qr {
 		display: block;
 		width: 184px;
@@ -57,6 +63,7 @@
 	}
 
 	.nhrrob-secure-front & input.regular-text {
+		box-sizing: border-box;
 		max-width: 320px;
 		width: 100%;
 	}
