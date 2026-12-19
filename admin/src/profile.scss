@@ -19,6 +19,25 @@
 		user-select: all;
 	}
 
+	&__secret-line {
+		margin: 12px 0;
+	}
+
+	&__field {
+		margin: 0 0 12px;
+	}
+
+	&__label {
+		display: block;
+		margin: 0 0 4px;
+		font-weight: 600;
+	}
+
+	&__optional {
+		font-weight: 400;
+		color: #646970;
+	}
+
 	&__codes {
 		display: block;
 		width: fit-content;
@@ -37,6 +56,13 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
+		margin: 14px 0;
+	}
+
+	// Inputs keep wp-admin's width but never run past the column.
+	input.regular-text {
+		box-sizing: border-box;
+		max-width: 100%;
 	}
 
 	// On the front of the site there is no wp-admin stylesheet: give the notices and inputs a plain look.
@@ -57,6 +83,7 @@
 	}
 
 	.nhrrob-secure-front & input.regular-text {
+		box-sizing: border-box;
 		max-width: 320px;
 		width: 100%;
 	}

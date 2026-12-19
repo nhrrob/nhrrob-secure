@@ -354,10 +354,16 @@ function App() {
 								'nhrrob-secure'
 							) }
 						</p>
-						<p>
-							<label htmlFor="nhrrob-secure-2fa-entry">
-								{ __( 'Name in your app', 'nhrrob-secure' ) }
-							</label>{ ' ' }
+						<p className="nhrrob-secure-profile__field">
+							<label
+								className="nhrrob-secure-profile__label"
+								htmlFor="nhrrob-secure-2fa-entry"
+							>
+								{ __( 'Name in your app', 'nhrrob-secure' ) }{ ' ' }
+								<span className="nhrrob-secure-profile__optional">
+									{ __( '(optional)', 'nhrrob-secure' ) }
+								</span>
+							</label>
 							<Input
 								id="nhrrob-secure-2fa-entry"
 								type="text"
@@ -366,7 +372,7 @@ function App() {
 							/>
 						</p>
 						<Qr text={ uri } />
-						<p>
+						<p className="nhrrob-secure-profile__secret-line">
 							<code className="nhrrob-secure-profile__secret">
 								{ setup.secret
 									.replace( /(.{4})/g, '$1 ' )
@@ -392,32 +398,40 @@ function App() {
 						) }
 					</p>
 				) }
-				<p>
+				<p className="nhrrob-secure-profile__field">
+					<label
+						className="nhrrob-secure-profile__label"
+						htmlFor="nhrrob-secure-2fa-code"
+					>
+						{ __( 'Code', 'nhrrob-secure' ) }
+					</label>
 					<Input
+						id="nhrrob-secure-2fa-code"
 						type="text"
 						inputMode="numeric"
 						autoComplete="one-time-code"
-						aria-label={ __( 'Code', 'nhrrob-secure' ) }
 						value={ code }
 						onChange={ ( e ) => setCode( e.target.value ) }
 						onEnter={ confirm }
 					/>
 				</p>
-				<button
-					type="button"
-					className="button button-primary"
-					disabled={ busy || ! code }
-					onClick={ confirm }
-				>
-					{ __( 'Verify and switch on', 'nhrrob-secure' ) }
-				</button>{ ' ' }
-				<button
-					type="button"
-					className="button"
-					onClick={ () => setSetup( null ) }
-				>
-					{ __( 'Cancel', 'nhrrob-secure' ) }
-				</button>
+				<p className="nhrrob-secure-profile__actions">
+					<button
+						type="button"
+						className="button button-primary"
+						disabled={ busy || ! code }
+						onClick={ confirm }
+					>
+						{ __( 'Verify and switch on', 'nhrrob-secure' ) }
+					</button>
+					<button
+						type="button"
+						className="button"
+						onClick={ () => setSetup( null ) }
+					>
+						{ __( 'Cancel', 'nhrrob-secure' ) }
+					</button>
+				</p>
 			</div>
 		);
 	}

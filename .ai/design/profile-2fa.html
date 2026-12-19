@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-factor setup layout (issue #73)</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif; color: #1d2327; background: #e9ecef; }
+.canvas { padding: 28px 32px 60px; max-width: 1500px; margin: 0 auto; }
+.canvas > h1 { font-size: 24px; font-weight: 600; margin: 0 0 6px; }
+.canvas > .lede { margin: 0 0 28px; color: #50575e; max-width: 80ch; line-height: 1.5; }
+.preset { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 22px 24px 28px; margin: 0 0 28px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.preset > h2 { margin: 0 0 4px; font-size: 19px; font-weight: 600; }
+.preset > .desc { margin: 0 0 6px; color: #3c434a; line-height: 1.5; max-width: 90ch; }
+.preset > .meta { margin: 0 0 18px; color: #646970; font-size: 13px; line-height: 1.5; }
+.frames { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.framewrap { flex: 0 0 auto; }
+.frame-tag { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #646970; margin: 0 0 6px; font-weight: 600; }
+
+/* ---- Simulated wp-admin profile screen ---- */
+.mock-admin { width: 688px; padding: 24px; background: #f0f0f1; border: 1px solid #c3c4c7; border-radius: 4px; font-size: 13px; line-height: 1.5; color: #3c434a; }
+.mock-admin.narrow { width: 360px; padding: 18px 20px; }
+.mock-admin h2 { font-size: 23px; font-weight: 600; color: #1d2327; margin: 0 0 14px; line-height: 1.3; }
+:where(.mock-admin) p { margin: 14px 0; font-size: 14px; line-height: 1.5; }
+:where(.mock-admin) label { font-size: 14px; color: #1d2327; }
+:where(.mock-admin) code { font-family: Consolas, Monaco, monospace; background: #f0f0f1; padding: 3px 6px; border-radius: 2px; }
+.mock-admin .button { display: inline-block; text-decoration: none; font-size: 13px; line-height: 2.15384615; min-height: 30px; margin: 0; padding: 0 12px; cursor: pointer; border-width: 1px; border-style: solid; border-radius: 3px; white-space: nowrap; box-sizing: border-box; font-family: inherit; }
+.mock-admin .button.button-primary { background: #2271b1; border-color: #2271b1; color: #fff; }
+.mock-admin .button:not(.button-primary) { background: #f6f7f7; border-color: #2271b1; color: #2271b1; }
+.mock-admin .button[disabled] { background: #f6f7f7; border-color: #dcdcde; color: #a7aaad; cursor: default; }
+.mock-admin .button-link { background: none; border: 0; padding: 0; margin: 0; color: #2271b1; text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; box-shadow: none; }
+
+/* ---- Simulated front context (.nhrrob-secure-front, no wp-admin CSS) ---- */
+.mock-front { width: 688px; padding: 26px 24px; background: #fff; border: 1px solid #c3c4c7; border-radius: 4px; font-family: Georgia, "Times New Roman", serif; font-size: 17px; line-height: 1.65; color: #1e1e1e; }
+.mock-front.narrow { width: 360px; padding: 20px; }
+.mock-front h3 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 24px; font-weight: 600; margin: 0 0 14px; color: #1e1e1e; line-height: 1.25; }
+:where(.mock-front) p { margin: 16px 0; }
+:where(.mock-front) label { font-size: 15px; color: #1e1e1e; }
+:where(.mock-front) code { font-family: Consolas, Monaco, monospace; background: #f3f3f3; padding: 3px 6px; border-radius: 2px; }
+.mock-front input { font: inherit; }
+/* Theme-provided button look (the plugin does not style .button on the front) */
+.mock-front .button { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; line-height: 1.4; padding: 8px 16px; border: 1px solid #1e1e1e; border-radius: 2px; background: #fff; color: #1e1e1e; cursor: pointer; }
+.mock-front .button.button-primary { background: #1e1e1e; color: #fff; }
+.mock-front .button[disabled] { opacity: .5; cursor: default; }
+.mock-front .button-link { background: none; border: 0; padding: 0; color: #1e5c8a; text-decoration: underline; cursor: pointer; font: inherit; font-size: 15px; }
+
+/* ====================================================================
+   Plugin styles: what admin/src/profile.scss ships for .nhrrob-secure-profile
+   ==================================================================== */
+.nhrrob-secure-profile { max-width: 640px; }
+.nhrrob-secure-profile__qr { box-sizing: content-box; display: block; width: 184px; height: 184px; padding: 8px; background: #fff; border: 1px solid #c3c4c7; border-radius: 4px; image-rendering: pixelated; }
+.nhrrob-secure-profile__secret { font-size: 14px; letter-spacing: 0.5px; -webkit-user-select: all; user-select: all; }
+.nhrrob-secure-profile__actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.nhrrob-secure-profile__field { margin: 0 0 12px; }
+.nhrrob-secure-profile__label { display: block; margin: 0 0 4px; font-weight: 600; }
+.nhrrob-secure-profile__optional { margin-left: 4px; font-weight: 400; color: #646970; }
+.nhrrob-secure-profile__secret-line { margin: 12px 0; }
+.nhrrob-secure-profile__rename { margin: 8px 0 12px; }
+.nhrrob-secure-profile input.regular-text { max-width: 100%; }
+
+/* front context rules the plugin adds (no wp-admin stylesheet) */
+.nhrrob-secure-front .nhrrob-secure-profile input.regular-text { max-width: 320px; width: 100%; box-sizing: border-box; }
+.mock-front input.regular-text { height: 38px; padding: 6px 10px; border: 1px solid #8c8f94; border-radius: 2px; background: #fff; color: #1e1e1e; font-size: 16px; }
+
+/* Inputs keep wp-admin's native look inside .mock-admin */
+.mock-admin input.regular-text { width: 25em; min-height: 30px; padding: 0 8px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; color: #2c3338; font-family: inherit; font-size: 14px; line-height: 2; box-shadow: 0 0 0 transparent; margin: 0; }
+.mock-admin input.regular-text:focus { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; outline: 2px solid transparent; }
+
+/* Preset-specific layout */
+/* B: QR left, side column right */
+.nhrrob-secure-profile__pair { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-start; }
+.nhrrob-secure-profile__pair .nhrrob-secure-profile__qr { flex: none; }
+.nhrrob-secure-profile__side { flex: 1 1 260px; min-width: 0; }
+.nhrrob-secure-profile__side > p:first-child { margin-top: 0; }
+.nhrrob-secure-profile__side > p:last-child { margin-bottom: 0; }
+
+/* C: reveal animation off, hidden attribute must win over paragraph margins */
+.nhrrob-secure-profile__field[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <h1>Two-factor setup · Stacked layout (issue #73)</h1>
+  <p class="lede">The label sits above every input, and the name field is part of step 1, right above the QR code. One single column: the QR code, the key, the step 2 prompt and the code input all share the same left edge.</p>
+  <section class="preset">
+    <p class="meta">Labels sit above each input. The name field is part of step 1, above the QR code. One column, so both inputs and the QR code share the left edge.</p>
+    <div class="frames">
+<div class="framewrap"><p class="frame-tag">Profile screen</p><div class="mock-admin"><h2>Two-factor authentication</h2><div class="nhrrob-secure-profile"><p>1. Scan this code with your authenticator app (Google Authenticator, Authy, 1Password and others), or type the key in by hand.</p>
+<p class="nhrrob-secure-profile__field">
+  <label class="nhrrob-secure-profile__label" for="a-admin-wide-entry">Name in your app <span class="nhrrob-secure-profile__optional">(optional)</span></label>
+  <input class="regular-text" id="a-admin-wide-entry" type="text" value="Acme Photo (127.0.0.1:8892)">
+</p>
+<canvas class="nhrrob-secure-profile__qr qr" aria-label="QR code for your authenticator app"></canvas>
+<p class="nhrrob-secure-profile__secret-line"><code class="nhrrob-secure-profile__secret">L2MK YRCD Q3WL YFKV XVAS PG72 4WQ2 QZ5F</code></p>
+<p>2. Enter the 6-digit code the app shows.</p>
+<p class="nhrrob-secure-profile__field">
+  <label class="nhrrob-secure-profile__label" for="a-admin-wide-code">Code</label>
+  <input class="regular-text" id="a-admin-wide-code" type="text" inputmode="numeric" autocomplete="one-time-code" value="">
+</p>
+<p class="nhrrob-secure-profile__actions">
+  <button type="button" class="button button-primary" disabled>Verify and switch on</button>
+  <button type="button" class="button">Cancel</button>
+</p></div></div></div>
+<div class="framewrap"><p class="frame-tag">Front context (.nhrrob-secure-front)</p><div class="mock-front"><h3>Two-factor authentication</h3><div class="nhrrob-secure-front"><div class="nhrrob-secure-profile"><p>1. Scan this code with your authenticator app (Google Authenticator, Authy, 1Password and others), or type the key in by hand.</p>
+<p class="nhrrob-secure-profile__field">
+  <label class="nhrrob-secure-profile__label" for="a-front-wide-entry">Name in your app <span class="nhrrob-secure-profile__optional">(optional)</span></label>
+  <input class="regular-text" id="a-front-wide-entry" type="text" value="Acme Photo (127.0.0.1:8892)">
+</p>
+<canvas class="nhrrob-secure-profile__qr qr" aria-label="QR code for your authenticator app"></canvas>
+<p class="nhrrob-secure-profile__secret-line"><code class="nhrrob-secure-profile__secret">L2MK YRCD Q3WL YFKV XVAS PG72 4WQ2 QZ5F</code></p>
+<p>2. Enter the 6-digit code the app shows.</p>
+<p class="nhrrob-secure-profile__field">
+  <label class="nhrrob-secure-profile__label" for="a-front-wide-code">Code</label>
+  <input class="regular-text" id="a-front-wide-code" type="text" inputmode="numeric" autocomplete="one-time-code" value="">
+</p>
+<p class="nhrrob-secure-profile__actions">
+  <button type="button" class="button button-primary" disabled>Verify and switch on</button>
+  <button type="button" class="button">Cancel</button>
+</p></div></div></div></div>
+<div class="framewrap"><p class="frame-tag">Narrow (360px)</p><div class="mock-admin narrow"><h2>Two-factor authentication</h2><div class="nhrrob-secure-profile"><p>1. Scan this code with your authenticator app (Google Authenticator, Authy, 1Password and others), or type the key in by hand.</p>
+<p class="nhrrob-secure-profile__field">
+  <label class="nhrrob-secure-profile__label" for="a-admin-narrow-entry">Name in your app <span class="nhrrob-secure-profile__optional">(optional)</span></label>
+  <input class="regular-text" id="a-admin-narrow-entry" type="text" value="Acme Photo (127.0.0.1:8892)">
+</p>
+<canvas class="nhrrob-secure-profile__qr qr" aria-label="QR code for your authenticator app"></canvas>
+<p class="nhrrob-secure-profile__secret-line"><code class="nhrrob-secure-profile__secret">L2MK YRCD Q3WL YFKV XVAS PG72 4WQ2 QZ5F</code></p>
+<p>2. Enter the 6-digit code the app shows.</p>
+<p class="nhrrob-secure-profile__field">
+  <label class="nhrrob-secure-profile__label" for="a-admin-narrow-code">Code</label>
+  <input class="regular-text" id="a-admin-narrow-code" type="text" inputmode="numeric" autocomplete="one-time-code" value="">
+</p>
+<p class="nhrrob-secure-profile__actions">
+  <button type="button" class="button button-primary" disabled>Verify and switch on</button>
+  <button type="button" class="button">Cancel</button>
+</p></div></div></div>
+<div class="framewrap"><p class="frame-tag">Narrow (360px)</p><div class="mock-front narrow"><h3>Two-factor authentication</h3><div class="nhrrob-secure-front"><div class="nhrrob-secure-profile"><p>1. Scan this code with your authenticator app (Google Authenticator, Authy, 1Password and others), or type the key in by hand.</p>
+<p class="nhrrob-secure-profile__field">
+  <label class="nhrrob-secure-profile__label" for="a-front-narrow-entry">Name in your app <span class="nhrrob-secure-profile__optional">(optional)</span></label>
+  <input class="regular-text" id="a-front-narrow-entry" type="text" value="Acme Photo (127.0.0.1:8892)">
+</p>
+<canvas class="nhrrob-secure-profile__qr qr" aria-label="QR code for your authenticator app"></canvas>
+<p class="nhrrob-secure-profile__secret-line"><code class="nhrrob-secure-profile__secret">L2MK YRCD Q3WL YFKV XVAS PG72 4WQ2 QZ5F</code></p>
+<p>2. Enter the 6-digit code the app shows.</p>
+<p class="nhrrob-secure-profile__field">
+  <label class="nhrrob-secure-profile__label" for="a-front-narrow-code">Code</label>
+  <input class="regular-text" id="a-front-narrow-code" type="text" inputmode="numeric" autocomplete="one-time-code" value="">
+</p>
+<p class="nhrrob-secure-profile__actions">
+  <button type="button" class="button button-primary" disabled>Verify and switch on</button>
+  <button type="button" class="button">Cancel</button>
+</p></div></div></div></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  function draw() {
+    document.querySelectorAll('canvas.qr').forEach(function (c) {
+      var n = 29, size = 184, cell = size / n;
+      c.width = size; c.height = size;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#000';
+      var seed = 731;
+      function rand() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+      function finder(x, y) {
+        ctx.fillRect(x * cell, y * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect((x + 1) * cell, (y + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = '#000';
+        ctx.fillRect((x + 2) * cell, (y + 2) * cell, 3 * cell, 3 * cell);
+      }
+      for (var y = 0; y < n; y++) {
+        for (var x = 0; x < n; x++) {
+          var inF = (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+          if (inF) continue;
+          if (rand() > 0.5) ctx.fillRect(Math.floor(x * cell), Math.floor(y * cell), Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+      finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw);
+  else draw();
+})();
+</script>
+</body>
+</html>
