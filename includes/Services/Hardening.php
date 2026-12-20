@@ -168,13 +168,17 @@ class Hardening {
 	}
 
 	/**
-	 * Answer 404 to `/?author=1` style probes from visitors.
+	 * Answer 404 to `/?author=1` probes and `/author/{nicename}/` archives
+	 * from visitors.
+	 *
+	 * The nicename is usually the username, so leaving the archive reachable
+	 * would defeat the setting that promises to hide usernames.
 	 *
 	 * @return void
 	 */
 	public function block_author_scan() {
 		global $wp_query;
-		if ( self::asks_for_author() && ! is_user_logged_in() ) {
+		if ( ! is_user_logged_in() && ( self::asks_for_author() || is_author() ) ) {
 			$wp_query->set_404();
 			status_header( 404 );
 			nocache_headers();
