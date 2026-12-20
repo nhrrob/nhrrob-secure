@@ -190,14 +190,7 @@ class Abilities {
 		return [
 			'score'     => Checks::score( $checks ),
 			'safe_mode' => Settings::safe_mode(),
-			'checks'    => array_map(
-				function ( $check ) {
-					// `fix` points at a screen of the admin app; `by` names a person.
-					unset( $check['fix'], $check['acknowledged']['by'] );
-					return $check;
-				},
-				$checks
-			),
+			'checks'    => self::for_agent( $checks ),
 			'stats'     => [
 				'lockouts'        => LoginGuard::recent_count(),
 				'locked_now'      => count( LoginGuard::locked() ),
@@ -209,6 +202,30 @@ class Abilities {
 				'blocked'         => Firewall::blocked_week(),
 			],
 		];
+	}
+
+	/**
+	 * The checks as an agent may see them: no `fix` link, no person's name,
+	 * and no detail that names administrators or file paths. The output goes
+	 * to the agent's AI provider, so it must not identify how to reach or
+	 * attack the site (CLAUDE.md, "Abilities").
+	 *
+	 * @param array[] $checks Checks from Checks::run().
+	 * @return array[]
+	 */
+	public static function for_agent( array $checks ) {
+		return array_map(
+			function ( $check ) {
+				// `fix` points at a screen of the admin app; `by` names a person.
+				unset( $check['fix'], $check['acknowledged']['by'] );
+				// `detail` of these two names administrators or file paths.
+				if ( in_array( $check['id'], [ 'admins_2fa', 'permissions' ], true ) ) {
+					$check['detail'] = '';
+				}
+				return $check;
+			},
+			$checks
+		);
 	}
 
 	/**

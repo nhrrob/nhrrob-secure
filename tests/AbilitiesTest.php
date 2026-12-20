@@ -68,4 +68,60 @@ class AbilitiesTest extends TestCase {
 		$this->assertTrue( ( new Abilities() )->can_manage() );
 		$this->assertFalse( ( new Abilities() )->can_manage_files() );
 	}
+
+	public function testTheStatusAbilityNeverReturnsNamesOrPaths() {
+		$checks = [
+			[
+				'id'           => 'admins_2fa',
+				'passed'       => false,
+				'severity'     => 'high',
+				'label'        => '2 administrators sign in with a password only.',
+				'detail'       => 'admin, editor2',
+				'fix'          => [
+					'section' => 'users',
+					'label'   => 'Review users',
+				],
+				'facts'        => null,
+				'acknowledged' => [
+					'by'   => 'admin',
+					'at'   => 1,
+					'note' => '',
+				],
+			],
+			[
+				'id'           => 'permissions',
+				'passed'       => false,
+				'severity'     => 'high',
+				'label'        => 'Key files or folders can be changed by any account on the server.',
+				'detail'       => 'wp-config.php, wp-content/plugins/',
+				'fix'          => [
+					'section' => 'hardening',
+					'label'   => 'Fix permissions',
+				],
+				'facts'        => null,
+				'acknowledged' => null,
+			],
+			[
+				'id'           => 'xmlrpc',
+				'passed'       => false,
+				'severity'     => 'low',
+				'label'        => 'XML-RPC is reachable.',
+				'detail'       => 'Turn it off unless Jetpack or an old app needs it.',
+				'fix'          => null,
+				'facts'        => null,
+				'acknowledged' => null,
+			],
+		];
+
+		$out = Abilities::for_agent( $checks );
+
+		// The two checks that name administrators or file paths lose their detail.
+		$this->assertSame( '', $out[0]['detail'] );
+		$this->assertSame( '', $out[1]['detail'] );
+		// No fix link, and no person's name.
+		$this->assertArrayNotHasKey( 'fix', $out[0] );
+		$this->assertArrayNotHasKey( 'by', $out[0]['acknowledged'] );
+		// A check that carries no site data keeps its detail.
+		$this->assertSame( 'Turn it off unless Jetpack or an old app needs it.', $out[2]['detail'] );
+	}
 }
