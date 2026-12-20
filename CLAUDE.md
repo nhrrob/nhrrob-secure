@@ -4,6 +4,8 @@ Slug `nhrrob-secure` · display name "NHR Secure – Security, Firewall, 2FA, Lo
 
 Planning docs (dev-only, never shipped): `.ai/PRD.md` (free scope, the 1.3.3 audit, and §4.5: what was built for 2.1 and what was deliberately left out — read it before proposing a feature), `.ai/DESIGN.md`, `.ai/design/mockup.html`, `.ai/design/brand/` (banner + icon SVG sources).
 
+**Read first:** `docs/DECISIONS.md` (dev-only): why the tools, checks and dependencies are the way they are, and whether each can be undone. A pull request that adds a tool, script, check, dependency or rule adds a row; one that reverses a decision changes its row rather than deleting it. A rule explained here or in `.ai/PRD.md` needs no row.
+
 ## How we like changes (people and AI tools alike)
 
 - **Start from an issue labelled `help wanted`.** Robin adds that label after checking an issue: it is wanted and ready to build. An issue without it is still an idea, often one an AI tool suggested, and may change or be closed, so ask on the issue before starting. Every new issue without `help wanted` gets `needs-triage` on its own (`.github/workflows/triage.yml`).

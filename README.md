@@ -15,6 +15,6 @@ npm run build
 npm run lint && composer run phpcs && composer run test:unit
 ```
 
-Architecture, stored data, REST routes and the release gate are documented in `CLAUDE.md`.
+Architecture, stored data, REST routes and the release gate are documented in `CLAUDE.md`. `docs/DECISIONS.md` says why things are built this way, and whether each choice can be undone.
 
 Want to help? Pick an issue labelled [`help wanted`](https://github.com/nhrrob/nhrrob-secure/labels/help%20wanted): those are checked and ready. Other issues are still ideas, so ask on the issue before you start.
