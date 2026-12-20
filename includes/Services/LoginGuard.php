@@ -80,6 +80,11 @@ class LoginGuard {
 	 * @return string
 	 */
 	public static function key( $ip ) {
+		// A dual-stack server or NAT64 network reports an IPv4 client as
+		// `::ffff:a.b.c.d` or `64:ff9b::a.b.c.d`; without this every IPv4
+		// client would share the `::/64` key and one of them could lock out
+		// all of them.
+		$ip = Ip::normalize( $ip );
 		if ( false === strpos( $ip, ':' ) ) {
 			return $ip;
 		}
