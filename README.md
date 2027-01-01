@@ -3,6 +3,7 @@
 WordPress security that stays out of the way: login protection, two-factor authentication, firewall, hardening, a scanner and an activity log.
 
 - WordPress.org: https://wordpress.org/plugins/nhrrob-secure/
+- On the blog: [Two-factor sign-in for WordPress with NHR Secure](https://nazmulrobin.com/blog/two-factor-sign-in-for-wordpress-with-nhr-secure/)
 - Settings: **Tools → Secure**
 - Locked out? `define( 'NHRROB_SECURE_SAFE_MODE', true );` in `wp-config.php`, or `wp nhrrob-secure safe-mode on`.
 
