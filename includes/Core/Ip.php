@@ -148,6 +148,32 @@ class Ip {
 	}
 
 	/**
+	 * The address with an IPv4-carrying IPv6 form reduced to plain IPv4.
+	 *
+	 * A dual-stack server or a NAT64 network reports an IPv4 client as
+	 * `::ffff:a.b.c.d` or `64:ff9b::a.b.c.d`. Those forms carry the IPv4
+	 * address in the last 32 bits, so counting them as IPv6 would put every
+	 * IPv4 client in one /64. Only the three IPv4-carrying prefixes are
+	 * reduced; every other IPv6 address is returned unchanged.
+	 *
+	 * @param string $ip Address.
+	 * @return string
+	 */
+	public static function normalize( $ip ) {
+		$packed = inet_pton( (string) $ip );
+		if ( false === $packed || 16 !== strlen( $packed ) ) {
+			return (string) $ip;
+		}
+		$mapped = "\0\0\0\0\0\0\0\0\0\0\xff\xff"; // The ::ffff:0:0/96 prefix.
+		$nat64  = "\x00\x64\xff\x9b\x00\x00\x00\x00\x00\x00\x00\x00"; // The 64:ff9b::/96 prefix.
+		$nat64l = "\x00\x64\xff\x9b\x00\x01"; // The 64:ff9b:1::/48 prefix.
+		if ( 0 === strncmp( $packed, $mapped, 12 ) || 0 === strncmp( $packed, $nat64, 12 ) || 0 === strncmp( $packed, $nat64l, 6 ) ) {
+			return (string) inet_ntop( substr( $packed, 12 ) );
+		}
+		return (string) $ip;
+	}
+
+	/**
 	 * Whether an address is loopback or private (a local proxy or balancer).
 	 *
 	 * @param string $ip Address.
