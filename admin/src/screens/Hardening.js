@@ -197,11 +197,11 @@ export default function Hardening( { settings, meta, save } ) {
 					'hide_usernames',
 					__( 'Hide usernames from visitors', 'nhrrob-secure' ),
 					__(
-						'Covers the REST users list, /?author=1 probes and the users sitemap. Author pages reached by their normal address keep working.',
+						'Covers the REST users list, author pages and the users sitemap. Visitors get a 404 on author pages, and author links go to the home page.',
 						'nhrrob-secure'
 					),
 					__(
-						'front-end features that read the public users list.',
+						'public author pages, and front-end features that read the users list.',
 						'nhrrob-secure'
 					),
 					true

@@ -35,6 +35,7 @@ class Hardening {
 			add_filter( 'rest_endpoints', [ $this, 'hide_rest_users' ] );
 			add_action( 'template_redirect', [ $this, 'block_author_scan' ], 0 );
 			add_filter( 'redirect_canonical', [ $this, 'no_author_redirect' ] );
+			add_filter( 'author_link', [ $this, 'no_author_link' ] );
 			add_filter( 'wp_sitemaps_add_provider', [ $this, 'no_users_sitemap' ], 10, 2 );
 		}
 		if ( Settings::get( 'disable_app_passwords' ) ) {
@@ -168,14 +169,26 @@ class Hardening {
 	}
 
 	/**
-	 * Answer 404 to `/?author=1` style probes from visitors.
+	 * Answer 404 to `/?author=1` probes and `/author/{nicename}/` archives
+	 * from visitors.
+	 *
+	 * The nicename is usually the username, so leaving the archive reachable
+	 * would defeat the setting that promises to hide usernames.
 	 *
 	 * @return void
 	 */
 	public function block_author_scan() {
 		global $wp_query;
-		if ( self::asks_for_author() && ! is_user_logged_in() ) {
+		if ( ! is_user_logged_in() && ( self::asks_for_author() || is_author() ) ) {
 			$wp_query->set_404();
+			$wp_query->is_feed = false; // set_404() keeps it, and the feed would still list the posts.
+			// It also keeps the results, which a theme without a 404 template would list.
+			$wp_query->posts          = [];
+			$wp_query->post_count     = 0;
+			$wp_query->post           = null;
+			$wp_query->queried_object = null;
+			$GLOBALS['post']          = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- a 404 has no current post.
+			$GLOBALS['authordata']    = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- nor an author.
 			status_header( 404 );
 			nocache_headers();
 		}
@@ -189,6 +202,17 @@ class Hardening {
 	 */
 	public function no_author_redirect( $redirect ) {
 		return self::asks_for_author() && ! is_user_logged_in() ? false : $redirect;
+	}
+
+	/**
+	 * Point author links at the home page for visitors: the author address
+	 * holds the username and answers 404.
+	 *
+	 * @param string $link Author archive address.
+	 * @return string
+	 */
+	public function no_author_link( $link ) {
+		return is_user_logged_in() ? $link : home_url( '/' );
 	}
 
 	/**

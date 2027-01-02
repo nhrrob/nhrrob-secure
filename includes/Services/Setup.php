@@ -33,7 +33,7 @@ class Setup {
 			'generic_login_errors' => [ true, __( 'Do not say which part of a sign-in was wrong', 'nhrrob-secure' ), __( 'The sign-in form no longer confirms that a username exists.', 'nhrrob-secure' ) ],
 			'strong_passwords'     => [ true, __( 'Require strong passwords for administrators and editors', 'nhrrob-secure' ), __( 'Checked the next time one of them sets a password.', 'nhrrob-secure' ) ],
 			'disable_file_editor'  => [ true, __( 'Turn off the theme and plugin file editor', 'nhrrob-secure' ), __( 'Nobody can edit PHP files from wp-admin.', 'nhrrob-secure' ) ],
-			'hide_usernames'       => [ true, __( 'Hide usernames from visitors', 'nhrrob-secure' ), __( 'Covers the REST users list, /?author=1 probes and the users sitemap.', 'nhrrob-secure' ) ],
+			'hide_usernames'       => [ true, __( 'Hide usernames from visitors', 'nhrrob-secure' ), __( 'Covers the REST users list, /?author=1 probes, author archives and the users sitemap.', 'nhrrob-secure' ) ],
 			'disable_xmlrpc'       => [ true, __( 'Turn off XML-RPC', 'nhrrob-secure' ), __( 'Closes the old remote API. Left out when Jetpack is active, which needs it.', 'nhrrob-secure' ) ],
 			'honeypot'             => [ true, __( 'Trap form-filling bots', 'nhrrob-secure' ), __( 'A hidden field on the registration and comment forms that people never see.', 'nhrrob-secure' ) ],
 			'scan_schedule'        => [ 'weekly', __( 'Scan files every week', 'nhrrob-secure' ), __( 'Runs in the background and emails you only when something new turns up.', 'nhrrob-secure' ) ],
