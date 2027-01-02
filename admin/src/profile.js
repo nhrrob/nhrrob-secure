@@ -356,8 +356,11 @@ function App() {
 						</p>
 						<p>
 							<label htmlFor="nhrrob-secure-2fa-entry">
-								{ __( 'Name in your app', 'nhrrob-secure' ) }
-							</label>{ ' ' }
+								{ __(
+									'Name in your app (optional)',
+									'nhrrob-secure'
+								) }
+							</label>
 							<Input
 								id="nhrrob-secure-2fa-entry"
 								type="text"
@@ -393,11 +396,14 @@ function App() {
 					</p>
 				) }
 				<p>
+					<label htmlFor="nhrrob-secure-2fa-code">
+						{ __( 'Code', 'nhrrob-secure' ) }
+					</label>
 					<Input
+						id="nhrrob-secure-2fa-code"
 						type="text"
 						inputMode="numeric"
 						autoComplete="one-time-code"
-						aria-label={ __( 'Code', 'nhrrob-secure' ) }
 						value={ code }
 						onChange={ ( e ) => setCode( e.target.value ) }
 						onEnter={ confirm }

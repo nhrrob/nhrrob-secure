@@ -4,7 +4,7 @@ Tags: security, firewall, 2fa, limit login attempts, activity log
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,8 @@ WordPress security that stays out of the way: login protection, two-factor, fire
 == Description ==
 
 🚀 [GitHub Repository](https://github.com/nhrrob/nhrrob-secure) – Found a bug or have a feature request? Let us know!  
-💬 [Slack Community](https://join.slack.com/t/nhrrob/shared_invite/zt-2m3nyrl1f-eKv7wwJzsiALcg0nY6~e0Q) – Got questions or just want to chat? Come hang out with us on Slack!
+💬 [Slack Community](https://join.slack.com/t/nhrrob/shared_invite/zt-2m3nyrl1f-eKv7wwJzsiALcg0nY6~e0Q) – Got questions or just want to chat? Come hang out with us on Slack!  
+📝 [Two-factor sign-in for WordPress with NHR Secure](https://nazmulrobin.com/blog/two-factor-sign-in-for-wordpress-with-nhr-secure/) – how I use it on my own blog.
 
 NHR Secure is a complete security plugin for WordPress: it protects the sign-in form and the accounts behind it, filters hostile requests, hardens the site, scans for known vulnerabilities and changed files, and keeps a record of what happened. It is small, needs no account or cloud service, and has no upsells.
 
@@ -215,6 +216,12 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 
 == Changelog ==
 
+= 2.5.1 - 02/01/2027 =
+* Security: Lockouts count each visitor on their own on servers that report IPv4 addresses in IPv6 form. Before, one visitor's failed sign-ins could lock out everyone
+* Security: The security status for AI agents no longer includes administrator usernames or file paths
+* Improved: Setting up an authenticator app is easier to follow, with a label above each box
+* Props [Faisal Ahammad](https://github.com/faisalahammad) for every change in this release
+
 = 2.5.0 - 17/12/2026 =
 - Added: Sign-in length, under Users & Sessions. Users who can work in the dashboard sign in again after 1, 3 or 7 days, even with "Remember Me", and longer sign-ins already open end on their next page load. Off by default.
 - Added: new-country alerts, under Login. Users of the roles you choose get an email when their account signs in from a country it has not signed in from before (when your site is behind Cloudflare). Off by default.
@@ -373,6 +380,9 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 - Initial beta release. Cheers!
 
 == Upgrade Notice ==
+
+= 2.5.1 =
+Security fixes: one visitor can no longer lock out everyone on some servers, and AI agents no longer see administrator usernames. No settings change.
 
 = 2.5.0 =
 Adds Sign-in length and new-country alerts, both off until you switch them on. No settings change.
