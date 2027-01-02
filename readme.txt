@@ -4,7 +4,7 @@ Tags: security, firewall, 2fa, limit login attempts, activity log
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -216,6 +216,12 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 
 == Changelog ==
 
+= 2.5.1 - 02/01/2027 =
+* Security: Lockouts count each visitor on their own on servers that report IPv4 addresses in IPv6 form. Before, one visitor's failed sign-ins could lock out everyone
+* Security: The security status for AI agents no longer includes administrator usernames or file paths
+* Improved: Setting up an authenticator app is easier to follow, with a label above each box
+* Props [Faisal Ahammad](https://github.com/faisalahammad) for every change in this release
+
 = 2.5.0 - 17/12/2026 =
 - Added: Sign-in length, under Users & Sessions. Users who can work in the dashboard sign in again after 1, 3 or 7 days, even with "Remember Me", and longer sign-ins already open end on their next page load. Off by default.
 - Added: new-country alerts, under Login. Users of the roles you choose get an email when their account signs in from a country it has not signed in from before (when your site is behind Cloudflare). Off by default.
@@ -374,6 +380,9 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 - Initial beta release. Cheers!
 
 == Upgrade Notice ==
+
+= 2.5.1 =
+Security fixes: one visitor can no longer lock out everyone on some servers, and AI agents no longer see administrator usernames. No settings change.
 
 = 2.5.0 =
 Adds Sign-in length and new-country alerts, both off until you switch them on. No settings change.
