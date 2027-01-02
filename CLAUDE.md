@@ -1,6 +1,6 @@
 # NHR Secure — project notes
 
-Slug `nhrrob-secure` · display name "NHR Secure – Security, Firewall, 2FA, Login Protection & Activity Log" · in-app and menu label **Secure** (Tools → Secure; never "NHR" in the UI).
+Slug `nhrrob-secure` · display name "NHR Secure – Security, Firewall, 2FA, Passkeys & Activity Log" · in-app and menu label **Secure** (Tools → Secure; never "NHR" in the UI).
 
 Planning docs (dev-only, never shipped): `.ai/PRD.md` (free scope, the 1.3.3 audit, and §4.5: what was built for 2.1 and what was deliberately left out — read it before proposing a feature), `.ai/DESIGN.md`, `.ai/design/mockup.html`, `.ai/design/brand/` (banner + icon SVG sources).
 
