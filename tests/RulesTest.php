@@ -206,6 +206,16 @@ class RulesTest extends TestCase {
 		$this->assertNotSame( LoginGuard::key( '2001:db8:1:2::1' ), LoginGuard::key( '2001:db8:1:3::1' ) );
 		$this->assertSame( '203.0.113.9', LoginGuard::key( '203.0.113.9' ) );
 
+		// An IPv4 client reported in an IPv4-carrying IPv6 form is counted as that IPv4 address,
+		// not as one shared /64: otherwise one IPv4 client could lock out every IPv4 client.
+		$this->assertSame( '203.0.113.9', LoginGuard::key( '::ffff:203.0.113.9' ) );
+		$this->assertNotSame( LoginGuard::key( '::ffff:203.0.113.9' ), LoginGuard::key( '::ffff:198.51.100.7' ) );
+		$this->assertSame( '203.0.113.9', LoginGuard::key( '64:ff9b::203.0.113.9' ) );
+		$this->assertSame( '203.0.113.9', LoginGuard::key( '64:ff9b:1::203.0.113.9' ) );
+		// Every other IPv6 address keeps its /64.
+		$this->assertSame( '2001:db8:1:2::/64', LoginGuard::key( '2001:db8:1:2::1' ) );
+		$this->assertSame( '::/64', LoginGuard::key( '::1' ) );
+
 		// A flood of other addresses cannot push a running lockout out of the list.
 		$entries = [ 'locked' => [ 'c' => 5, 'u' => [], 'l' => 100, 'x' => 99999, 'v' => 1 ] ];
 		for ( $i = 0; $i < LoginGuard::MAX_ENTRIES + 50; $i++ ) {
