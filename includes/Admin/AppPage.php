@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use NHRRob\Secure\Core\ModuleRegistry;
 use NHRRob\Secure\Core\Settings;
+use NHRRob\Secure\Services\TwoFactor;
 
 /**
  * Registers Tools → Secure, renders the mount node and enqueues the compiled
@@ -155,6 +156,7 @@ class AppPage {
 			'updatesUrl' => admin_url( 'update-core.php' ),
 			'healthUrl'  => admin_url( 'site-health.php' ),
 			'profileUrl' => admin_url( 'profile.php#nhrrob-secure-2fa' ),
+			'twofaOn'    => TwoFactor::is_on( get_current_user_id() ),
 			'locale'     => str_replace( '_', '-', get_user_locale() ),
 		];
 

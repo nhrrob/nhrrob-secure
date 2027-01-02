@@ -1,6 +1,6 @@
-=== NHR Secure – Security, Firewall, 2FA, Login Protection & Activity Log ===
+=== NHR Secure – Security, Firewall, 2FA, Passkeys & Activity Log ===
 Contributors: nhrrob
-Tags: security, firewall, 2fa, limit login attempts, activity log
+Tags: security, 2fa, passkeys, vulnerability scanner, activity log
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,7 +8,7 @@ Stable tag: 2.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress security that stays out of the way: login protection, two-factor, firewall, hardening, a scanner and an activity log.
+WordPress security: firewall, 2FA with passkeys, login limits, vulnerability scanner and activity log. Free, with no account and no upsells.
 
 == Description ==
 
@@ -220,6 +220,8 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 * Security: Lockouts count each visitor on their own on servers that report IPv4 addresses in IPv6 form. Before, one visitor's failed sign-ins could lock out everyone
 * Security: The security status for AI agents no longer includes administrator usernames or file paths
 * Improved: Setting up an authenticator app is easier to follow, with a label above each box
+* Improved: Two-factor settings are easier to read: your own setup, the roles that need it and trusted browsers each have their own row
+* Changed: The plugin's name is now "NHR Secure – Security, Firewall, 2FA, Passkeys & Activity Log"; your settings stay as they are
 * Props [Faisal Ahammad](https://github.com/faisalahammad) for every change in this release
 
 = 2.5.0 - 17/12/2026 =
