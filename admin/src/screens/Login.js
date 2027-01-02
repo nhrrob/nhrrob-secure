@@ -440,19 +440,37 @@ export default function Login( { boot, settings, meta, save } ) {
 							}
 						/>
 					</Field>
-					{ settings.twofa_enabled && (
-						<a
-							className="nhrrob-secure-btn nhrrob-secure-btn--soft"
-							href={ boot.profileUrl }
-						>
-							{ __( 'Set up yours', 'nhrrob-secure' ) }
-						</a>
-					) }
 				</Row>
+				{ settings.twofa_enabled && (
+					<Row
+						label={ __( 'Your account', 'nhrrob-secure' ) }
+						help={
+							boot.twofaOn
+								? __(
+										'Two-factor is on for your account.',
+										'nhrrob-secure'
+								  )
+								: __(
+										'You have not set it up yet.',
+										'nhrrob-secure'
+								  )
+						}
+						control={
+							<a
+								className="nhrrob-secure-btn nhrrob-secure-btn--soft"
+								href={ boot.profileUrl }
+							>
+								{ boot.twofaOn
+									? __( 'Manage yours', 'nhrrob-secure' )
+									: __( 'Set up yours', 'nhrrob-secure' ) }
+							</a>
+						}
+					/>
+				) }
 				<Row
 					label={ __( 'Required for', 'nhrrob-secure' ) }
 					help={ __(
-						'These roles must set it up. Everyone else can choose.',
+						'Users of the roles you pick must set it up. With none picked, it is optional for everyone.',
 						'nhrrob-secure'
 					) }
 				>
@@ -463,56 +481,70 @@ export default function Login( { boot, settings, meta, save } ) {
 							toggleIn( 'twofa_roles', value, on )
 						}
 					/>
-					<Field label={ __( 'Trusted browsers', 'nhrrob-secure' ) }>
-						<select
-							className="nhrrob-secure-select"
-							value={ settings.twofa_trust_days }
-							onChange={ ( e ) =>
-								save( { twofa_trust_days: e.target.value } )
-							}
+					{ settings.twofa_roles.length > 0 && (
+						<Field
+							label={ __(
+								'Time they get to set it up',
+								'nhrrob-secure'
+							) }
 						>
-							<option value="0">
-								{ __(
-									'Always ask for the code',
-									'nhrrob-secure'
-								) }
-							</option>
-							{ [ 7, 30, 90 ].map( ( days ) => (
-								<option key={ days } value={ days }>
-									{ sprintf(
-										/* translators: %d: number of days. */
-										__(
-											'Let users skip it for %d days',
-											'nhrrob-secure'
-										),
-										days
+							<select
+								className="nhrrob-secure-select"
+								value={ settings.twofa_grace_days }
+								onChange={ ( e ) =>
+									save( { twofa_grace_days: e.target.value } )
+								}
+							>
+								<option value="0">
+									{ __(
+										'At the next sign-in',
+										'nhrrob-secure'
 									) }
 								</option>
-							) ) }
-						</select>
-					</Field>
-					<Field label={ __( 'Time to set up', 'nhrrob-secure' ) }>
-						<select
-							className="nhrrob-secure-select"
-							value={ settings.twofa_grace_days }
-							onChange={ ( e ) =>
-								save( { twofa_grace_days: e.target.value } )
-							}
-						>
-							<option value="0">
-								{ __( 'At the next sign-in', 'nhrrob-secure' ) }
+								<option value="3">
+									{ __( '3 days', 'nhrrob-secure' ) }
+								</option>
+								<option value="7">
+									{ __( '7 days', 'nhrrob-secure' ) }
+								</option>
+								<option value="14">
+									{ __( '14 days', 'nhrrob-secure' ) }
+								</option>
+							</select>
+						</Field>
+					) }
+				</Row>
+				<Row
+					label={ __( 'Trusted browsers', 'nhrrob-secure' ) }
+					help={ __(
+						'After entering a code, a user can tick a box to skip it on that browser for a while. This is for everyone who uses two-factor.',
+						'nhrrob-secure'
+					) }
+				>
+					<select
+						className="nhrrob-secure-select"
+						aria-label={ __( 'Trusted browsers', 'nhrrob-secure' ) }
+						value={ settings.twofa_trust_days }
+						onChange={ ( e ) =>
+							save( { twofa_trust_days: e.target.value } )
+						}
+					>
+						<option value="0">
+							{ __( 'Always ask for the code', 'nhrrob-secure' ) }
+						</option>
+						{ [ 7, 30, 90 ].map( ( days ) => (
+							<option key={ days } value={ days }>
+								{ sprintf(
+									/* translators: %d: number of days. */
+									__(
+										'Let users skip it for %d days',
+										'nhrrob-secure'
+									),
+									days
+								) }
 							</option>
-							<option value="3">
-								{ __( '3 days', 'nhrrob-secure' ) }
-							</option>
-							<option value="7">
-								{ __( '7 days', 'nhrrob-secure' ) }
-							</option>
-							<option value="14">
-								{ __( '14 days', 'nhrrob-secure' ) }
-							</option>
-						</select>
-					</Field>
+						) ) }
+					</select>
 				</Row>
 			</Panel>
 

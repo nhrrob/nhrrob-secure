@@ -1,6 +1,6 @@
-=== NHR Secure – Security, Firewall, 2FA, Login Protection & Activity Log ===
+=== NHR Secure – Security, Firewall, 2FA, Passkeys & Activity Log ===
 Contributors: nhrrob
-Tags: security, firewall, 2fa, limit login attempts, activity log
+Tags: security, 2fa, passkeys, vulnerability scanner, activity log
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,7 +8,7 @@ Stable tag: 2.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress security that stays out of the way: login protection, two-factor, firewall, hardening, a scanner and an activity log.
+WordPress security: firewall, 2FA with passkeys, login limits, vulnerability scanner and activity log. Free, with no account and no upsells.
 
 == Description ==
 

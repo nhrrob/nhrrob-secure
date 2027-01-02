@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: NHR Secure – Security, Firewall, 2FA, Login Protection & Activity Log
+ * Plugin Name: NHR Secure – Security, Firewall, 2FA, Passkeys & Activity Log
  * Plugin URI: http://wordpress.org/plugins/nhrrob-secure/
  * Description: WordPress security that stays out of the way: login protection, two-factor, firewall, hardening, a scanner and an activity log.
  * Author: Nazmul Hasan Robin
